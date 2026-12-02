@@ -4,7 +4,7 @@
   "type": "prestashop-module",
   "require": {
     "php": ">=8.1.0",
-    "symfony/http-client": "^5.0",
+    "symfony/http-client": "^8.2",
     "monolog/monolog": "^2.3",
     "symfony/http-foundation": "^5.4",
     "iio/libmergepdf": "^4.0"
