@@ -18,6 +18,12 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+// PrestaShop loads module autoloaders only for installed modules, but the constructor
+// needs the module's own classes already when the module is being installed
+if (file_exists(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
+
 class Vg_postnord extends CarrierModule
 {
     const MODULE_NAME = 'vg_postnord';
