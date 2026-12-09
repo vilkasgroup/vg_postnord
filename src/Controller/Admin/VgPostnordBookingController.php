@@ -65,6 +65,9 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         ]);
     }
 
+    /**
+     * @AdminSecurity("is_granted('update', request.get('_legacy_controller'))", message="Access denied.")
+     */
     public function editBookingAction(Request $request,  $bookingId): Response
     {
         $idBooking = (int) $bookingId;
@@ -101,7 +104,11 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
     }
 
     /**
-     * @AdminSecurity("is_granted(['create'], request.get('_legacy_controller'))", message="Access denied.")
+     * Service point search for the booking edit page, so it needs the same permission as that page.
+     * (Not `is_granted(['update'], ...)`: since Symfony 5, an array attribute makes every voter abstain, which denies
+     * access to everyone.)
+     *
+     * @AdminSecurity("is_granted('update', request.get('_legacy_controller'))", message="Access denied.")
      *
      * @param Request $request
      *
@@ -162,6 +169,8 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Create a new booking, and fetch label if specified (generate_label = true)
+     *
+     * @AdminSecurity("is_granted('create', request.get('_legacy_controller'))", message="Access denied.")
      */
     public function createBookingAction(Request $request): Response
     {
@@ -206,6 +215,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Fetch label for an existing (local) booking
+     *
+     * Sends the booking to PostNord if it hasn't been sent yet, so it needs the same permission as creating one.
+     *
+     * @AdminSecurity("is_granted('create', request.get('_legacy_controller'))", message="Access denied.")
      */
     public function sendBookingAction(Request $request): Response
     {
@@ -239,6 +252,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Fetch return label for an existing (local) booking
+     *
+     * Requests a return label from PostNord if it hasn't been fetched yet.
+     *
+     * @AdminSecurity("is_granted('create', request.get('_legacy_controller'))", message="Access denied.")
      */
     public function getReturnLabelAction(Request $request): Response
     {
@@ -268,6 +285,8 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Merge and show both labels
+     *
+     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))", message="Access denied.")
      */
     public function getBothLabelAction(Request $request): Response
     {
@@ -282,6 +301,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Combined ajax endpoint action function (so we only have to pass one route to the bulk action button)
+     *
+     * Both actions need the create permission, because fetching labels creates bookings.
+     *
+     * @AdminSecurity("is_granted('create', request.get('_legacy_controller'))", message="Access denied.")
      *
      * @param Request $request
      *

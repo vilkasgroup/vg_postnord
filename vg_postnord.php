@@ -1721,30 +1721,27 @@ class Vg_postnord extends CarrierModule
      */
     public function hookDisplayOrderConfirmation1(): string
     {
-        // params does not contain anything sane, read the id_order from url
-        $id_order = Tools::getValue('id_order', 0);
-        if (!$id_order) {
+        // params does not contain anything sane, read the order from the url
+        $id_order = (int) Tools::getValue('id_order', 0);
+        $id_cart = (int) Tools::getValue('id_cart', 0);
+        $url_secure_key = (string) Tools::getValue('key', '');
+        if (!$id_order || !$id_cart || $url_secure_key === '') {
             return "";
         }
 
-        // check the key
-        try {
-            $url_secure_key = Tools::getValue('key', 0);
-            $customer_secure_key = $this->context->customer->secure_key;
-            if ($url_secure_key != $customer_secure_key) {
-                return "";
-            }
-        } catch (Exception $e) {
-            $this->logger->error("Failed checking secure key!", [
-                "exception" => $e,
-                "hook"      => "hookDisplayOrderConfirmation1",
-                "id_order"  => $id_order
-            ]);
+        // Core's OrderConfirmationController only validates id_cart and key (it finds the order by id_cart) and
+        // ignores id_order, so the order must be checked here: it has to belong to that cart and have that key.
+        // Otherwise a customer could change id_order in their own confirmation link to see other orders.
+        $Order = new Order($id_order);
+        if (
+            !Validate::isLoadedObject($Order)
+            || (int) $Order->id_cart !== $id_cart
+            || !hash_equals((string) $Order->secure_key, $url_secure_key)
+        ) {
             return "";
         }
 
-        $Order = new Order((int) $id_order);
-        if (!static::isPostNordOrder($Order->id)) {
+        if (!static::isPostNordOrder((int) $Order->id)) {
             return "";
         }
 
