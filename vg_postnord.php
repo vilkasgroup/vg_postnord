@@ -2,17 +2,16 @@
 
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMException;
-use Monolog\Handler\StreamHandler;
-use Monolog\Logger;
 use PrestaShop\PrestaShop\Core\Action\ActionsBarButtonsCollection;
 use PrestaShop\PrestaShop\Core\Grid\Definition\GridDefinition;
-use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Routing\Router;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Vilkas\Postnord\Client\PostnordClient;
 use Vilkas\Postnord\Entity\VgPostnordBooking;
 use Vilkas\Postnord\Entity\VgPostnordCartData;
 use Vilkas\Postnord\Grid\Action\VgPostnordJavascriptAction;
+use Vilkas\Postnord\Log\LoggerFactory;
 use Vilkas\Postnord\Validator\VgPostnordPartyIdValidator;
 
 if (!defined('_PS_VERSION_')) {
@@ -25,7 +24,7 @@ class Vg_postnord extends CarrierModule
 
     protected $config_form = false;
 
-    /** @var AbstractLogger */
+    /** @var LoggerInterface */
     private $logger;
 
     public function __construct()
@@ -183,12 +182,9 @@ class Vg_postnord extends CarrierModule
         return true;
     }
 
-    public static function getLogger(): Logger
+    public static function getLogger(): LoggerInterface
     {
-        $logger = new Logger('vg_postnord');
-        $logger->pushHandler(new StreamHandler(_PS_ROOT_DIR_ . '/var/logs/postnord.log'));
-
-        return $logger;
+        return LoggerFactory::create('vg_postnord', 'postnord.log');
     }
 
     /**

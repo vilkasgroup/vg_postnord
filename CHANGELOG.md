@@ -1,5 +1,15 @@
 NEXT VERSION
 ========
+* Security: don't show the PostNord API key to shoppers when a pickup point search fails
+  with a network error (timeout, DNS, connection error); the storefront now shows a generic
+  message and the details are logged
+* Security: remove the API key from all log files
+* The "Debug mode" setting now works: debug logs, which contain customer details, are only
+  written when it is on
+* Log files are rotated daily (postnord-YYYY-MM-DD.log, postnord-client-YYYY-MM-DD.log) and
+  kept for 30 days. The old postnord.log and postnord-client.log are no longer written to and
+  can contain API keys and customer details: delete them
+* Escape PostNord data and error messages in the pickup point selectors
 
 20261001 v1.1.6
 ========

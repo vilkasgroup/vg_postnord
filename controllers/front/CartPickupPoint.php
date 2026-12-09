@@ -36,19 +36,27 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
 
         $action = Tools::getValue('action');
 
+        // exception messages are not shown to shoppers: they can contain request URLs (with the API key),
+        // SQL errors and other internals, so they are only logged
         if ($action === 'search') {
             try {
                 $pickupPoints = $this->searchPickupPoints($Cart);
-            } catch (Exception $e) {
-                $this->renderResponse(['error' => $e->getMessage()], 500);
+            } catch (Throwable $e) {
+                Vg_postnord::getLogger()->error('Error searching for pickup points', ['exception' => $e, 'id_cart' => $Cart->id]);
+                $this->renderResponse([
+                    'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
+                ], 500);
             }
             $this->renderResponse($pickupPoints, 200);
         } elseif ($action === 'save') {
             try {
-                $servicepointid = Tools::getValue('servicePointId');
+                $servicepointid = (string) Tools::getValue('servicePointId');
                 $this->savePickupPoint($Cart, $servicepointid);
-            } catch (Exception $e) {
-                $this->renderResponse(['error' => $e->getMessage()], 500);
+            } catch (Throwable $e) {
+                Vg_postnord::getLogger()->error('Error saving pickup point', ['exception' => $e, 'id_cart' => $Cart->id]);
+                $this->renderResponse([
+                    'error' => $this->trans('Could not save the pickup point. Please try again.', [], 'Modules.Vgpostnord.Shop'),
+                ], 500);
             }
             $this->renderResponse([], 200);
         } else {
@@ -59,9 +67,9 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
     /**
      * Search for pickup points with the cart address.
      *
-     * Returns results directly from postnord api or an error
+     * Returns results directly from postnord api or an error (with the API key removed)
      *
-     * @throws Exception when fails
+     * @throws Throwable when fails
      */
     private function searchPickupPoints(Cart $Cart): array
     {

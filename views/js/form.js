@@ -54,11 +54,8 @@ $(document).ready(function () {
             console.error(jqXHR);
 
             const error = jqXHR.responseJSON
-            if (error.error) {
-                $tableBody.html('<h3 class="alert alert-warning">' + error.error + '</h3>');
-            } else {
-                $tableBody.html('<h3 class="alert alert-warning">' + jqXHR.statusText + '</h3>');
-            }
+            const message = (error && error.error) || jqXHR.statusText
+            $tableBody.html('<h3 class="alert alert-warning">' + escapeHtml(message) + '</h3>');
         }).always(function () {
             $button.prop('disabled', false);
             $button.html($buttonText)
@@ -66,6 +63,18 @@ $(document).ready(function () {
         });
 
     });
+
+    /**
+     * Escape text for use in HTML content and quoted attribute values
+     */
+    function escapeHtml(value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
 
     /**
      * Render one pickup point as html. data from pickupoint api
@@ -77,12 +86,12 @@ $(document).ready(function () {
         <tr><td>
             <div class="form-check form-check-radio form-radio">
                 <label class="form-check-label">
-                    <input type="radio" id="vg_postnord_booking_servicepointid_${$i}" 
-                    name="vg_postnord_booking[servicepointid]" 
-                    required="required" class="form-check-input" value=${servicePointId}
+                    <input type="radio" id="vg_postnord_booking_servicepointid_${$i}"
+                    name="vg_postnord_booking[servicepointid]"
+                    required="required" class="form-check-input" value="${escapeHtml(servicePointId)}"
                     ${servicePointId == servicePointValue ? 'checked' : ''}>
                     <i class="form-check-round"></i>
-                    ${servicePointDetail}
+                    ${escapeHtml(servicePointDetail)}
                 </label>
             </div>
         </td></tr>`;

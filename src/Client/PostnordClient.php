@@ -11,11 +11,9 @@ use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 use Exception;
-use Monolog\Formatter\LineFormatter;
-use Monolog\Handler\StreamHandler;
-use Monolog\Logger;
-use Psr\Log\AbstractLogger;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerInterface;
+use Vilkas\Postnord\Log\ApiKeyRedactor;
+use Vilkas\Postnord\Log\LoggerFactory;
 
 class PostnordClient
 {
@@ -43,9 +41,16 @@ class PostnordClient
     /**
      * Logger (Monolog by default).
      *
-     * @var AbstractLogger
+     * @var LoggerInterface
      */
     protected $logger;
+
+    /**
+     * Removes the API key from error messages.
+     *
+     * @var ApiKeyRedactor
+     */
+    protected $redactor;
 
     /**
      * @throws Exception
@@ -64,17 +69,18 @@ class PostnordClient
         $this->apikey = $apikey;
 
         $this->httpClient = HttpClient::create();
+        $this->redactor = new ApiKeyRedactor([$apikey]);
+        $this->logger = LoggerFactory::create('vg_postnord_client', 'postnord-client.log', [$apikey]);
+    }
 
-        if (defined('_PS_VERSION_') && defined('_PS_ROOT_DIR_')) {
-            $formatter = new LineFormatter(null, null, true, true);
-            $handler = new StreamHandler(_PS_ROOT_DIR_ . '/var/logs/postnord-client.log');
-            $handler->setFormatter($formatter);
+    /**
+     * Request options without the API key, for logging
+     */
+    private function withoutApiKey(array $options): array
+    {
+        unset($options['query']['apikey']);
 
-            $this->logger = new Logger('vg_postnord_client');
-            $this->logger->pushHandler($handler);
-        } else {
-            $this->logger = new NullLogger();
-        }
+        return $options;
     }
 
     /**
@@ -100,6 +106,7 @@ class PostnordClient
      *
      * @return array json_decoded response
      *
+     * @throws PostnordConnectionException on network errors
      * @throws Exception|ExceptionInterface
      */
     public function doRequest(string $method, string $endpoint, array $options): array
@@ -112,9 +119,9 @@ class PostnordClient
         } catch (TransportExceptionInterface $e) {
             $this->logger->error(
                 'Network error occurred while making request',
-                ['exception' => $e->getMessage(), 'options' => json_encode($options)]
+                ['exception' => $e, 'options' => json_encode($this->withoutApiKey($options))]
             );
-            throw $e;
+            throw new PostnordConnectionException($e);
         }
 
         try {
@@ -157,7 +164,7 @@ class PostnordClient
             throw new Exception($content);
         } catch (TransportExceptionInterface $e) {
             $this->logger->error('Network error occurred while getting response content', ['exception' => $e]);
-            throw $e;
+            throw new PostnordConnectionException($e);
         } catch (Exception $e) {
             $this->logger->error('Error getting response content', ['exception' => $e]);
             throw $e;
@@ -202,8 +209,9 @@ class PostnordClient
         } catch (Exception $e) {
             $this->logger->error('Error getting Service Point', ['exception' => $e]);
 
+            // the message is shown to shoppers in the pickup point search
             return [
-                'error' => $e->getMessage(),
+                'error' => $this->redactor->redact($e->getMessage()),
             ];
         }
 
@@ -245,7 +253,7 @@ class PostnordClient
             $this->logger->error('Error getting Service Point', ['exception' => $e]);
 
             return [
-                'error' => $e->getMessage(),
+                'error' => $this->redactor->redact($e->getMessage()),
             ];
         }
 
@@ -489,7 +497,7 @@ class PostnordClient
         );
 
         try {
-            $this->logger->debug('Create booking with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
+            $this->logger->debug('Create booking with:' . PHP_EOL . json_encode($this->withoutApiKey($options), JSON_PRETTY_PRINT));
             if (empty($labelInfo)) {
                 $response = $this->doRequest('POST', '/rest/shipment/v3/edi', $options);
             } else {
@@ -531,7 +539,7 @@ class PostnordClient
         $options['query'] = $parameters;
         $options['json'] = [['id' => $labelId]];
         try {
-            $this->logger->debug('Get label with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
+            $this->logger->debug('Get label with:' . PHP_EOL . json_encode($this->withoutApiKey($options), JSON_PRETTY_PRINT));
             $response = $this->doRequest('POST', '/rest/shipment/v3/labels/ids/pdf', $options);
             if (isset(
                 $response['labelPrintout'][0]['printout']['data']
@@ -564,7 +572,7 @@ class PostnordClient
         $options['query'] = $parameters;
         $options['json'] = [['return' => ['id' => $itemId]]];
         try {
-            $this->logger->debug('Get return label with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
+            $this->logger->debug('Get return label with:' . PHP_EOL . json_encode($this->withoutApiKey($options), JSON_PRETTY_PRINT));
             $response = $this->doRequest('POST', '/rest/shipment/v3/returns/ids/labels/pdf', $options);
             $responseWithoutBase64 = $response;
             foreach ($responseWithoutBase64['labelPrintout'] as &$printout) {

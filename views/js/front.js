@@ -154,14 +154,15 @@ $(document).ready(function () {
                 $resultsDiv.find('.vg_postnord_pickupPoint').first().click();
                 $('button[name="confirmDeliveryOption"]').attr("disabled", false)
             } else if (resp.error) {
-                $resultsDiv.html('<h3 class="alert alert-warning">' + resp.error + '</h3>');
+                $resultsDiv.html('<h3 class="alert alert-warning">' + vgPostnordEscapeHtml(resp.error) + '</h3>');
             } else {
                 $resultsDiv.html('<h3 class="alert alert-warning">Unknown error, please try again later</h3>');
                 console.error(resp);
             }
         }).fail(function (jqXHR, textStatus) {
             console.error(jqXHR);
-            $resultsDiv.html('<h3 class="alert alert-warning">' + jqXHR.statusText + '</h3>');
+            const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || jqXHR.statusText;
+            $resultsDiv.html('<h3 class="alert alert-warning">' + vgPostnordEscapeHtml(message) + '</h3>');
         }).always(function () {
             $resultsDiv.removeClass('vg_postnord_loading');
             $button.prop('disabled', false);
@@ -216,14 +217,16 @@ $(document).ready(function () {
     function renderPickupPoint($servicePoint, $i) {
         console.debug($servicePoint);
 
-        let name = $servicePoint.name;
-        let servicePointId = $servicePoint.servicePointId;
+        const e = vgPostnordEscapeHtml;
+        const address = $servicePoint.visitingAddress;
 
+        // the id is passed through a data attribute, so it never ends up inside inline JavaScript
         let html = `
-        <div class="vg_postnord_pickupPoint col-md-4 col-xs-12" onclick="VgPostnordStorePickupPoint(this, '${servicePointId}')">
-          <h4 class="vg_postnord_pickup_name">${name}</h4>
-          <p class="vg_postnord_pickup_street">${$servicePoint.visitingAddress.streetName} ${$servicePoint.visitingAddress.streetNumber}</p>
-          <p class="vg_postnord_pickup_zipcity">${$servicePoint.visitingAddress.postalCode} ${$servicePoint.visitingAddress.city}</p>
+        <div class="vg_postnord_pickupPoint col-md-4 col-xs-12" data-service-point-id="${e($servicePoint.servicePointId)}"
+             onclick="VgPostnordStorePickupPoint(this, this.dataset.servicePointId)">
+          <h4 class="vg_postnord_pickup_name">${e($servicePoint.name)}</h4>
+          <p class="vg_postnord_pickup_street">${e(address.streetName)} ${e(address.streetNumber)}</p>
+          <p class="vg_postnord_pickup_zipcity">${e(address.postalCode)} ${e(address.city)}</p>
         </div>
         `;
 
@@ -258,6 +261,18 @@ $(document).ready(function () {
       extraContentWrapper.css('max-height', innerContent[0].scrollHeight + 'px');
     }
 });
+
+/**
+ * Escape text for use in HTML content and quoted attribute values
+ */
+function vgPostnordEscapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
 /**
  * Store pickup point
