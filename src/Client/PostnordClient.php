@@ -17,6 +17,11 @@ use Vilkas\Postnord\Log\LoggerFactory;
 
 class PostnordClient
 {
+    /** errorType values in the error results of the service point calls */
+    public const ERROR_FAULT = 'fault';
+    public const ERROR_CONNECTION = 'connection';
+    public const ERROR_OTHER = 'other';
+
     /**
      * Client for making HTTP requests.
      *
@@ -119,8 +124,10 @@ class PostnordClient
         } catch (TransportExceptionInterface $e) {
             $this->logger->error(
                 'Network error occurred while making request',
-                ['exception' => $e, 'options' => json_encode($this->withoutApiKey($options))]
+                ['exception' => $e, 'method' => $method, 'endpoint' => $endpoint]
             );
+            // the options can contain customer details, so they are only logged in debug mode
+            $this->logger->debug('Failed request options', ['options' => json_encode($this->withoutApiKey($options))]);
             throw new PostnordConnectionException($e);
         }
 
@@ -128,11 +135,17 @@ class PostnordClient
             // this will throw for all 300-599 and other errors
             $content = $response->getContent();
         } catch (HttpExceptionInterface $e) {
+            // reading the error body can fail at the network level too, and the catch below doesn't cover this block
+            try {
+                $content = $response->getContent(false);
+            } catch (TransportExceptionInterface $transportException) {
+                $this->logger->error('Network error occurred while getting response content', ['exception' => $transportException]);
+                throw new PostnordConnectionException($transportException);
+            }
+
             // for 400 error we can try to dig up a bit better response from the api
             // and throw it as a new exception for controllers to show
             if (Response::HTTP_BAD_REQUEST === $status) {
-                $content = $response->getContent(false);
-
                 $results = json_decode($content, true);
                 if (null === $results) {
                     $this->logger->error(
@@ -150,13 +163,12 @@ class PostnordClient
                         foreach ($compositeFaults as $compositeFault) {
                             $msg .= $compositeFault['explanationText'];
                         }
-                        throw new Exception($msg);
+                        throw new PostnordApiFaultException($msg);
                     }
                 }
             }
 
             // try to return the content as is, it probably contains some valid debug data
-            $content = $e->getResponse()->getContent(false);
             $this->logger->error(
                 'API request response other than 200',
                 ['status' => $status, 'content' => $content, 'exception' => $e]
@@ -181,6 +193,25 @@ class PostnordClient
         }
 
         return $results;
+    }
+
+    /**
+     * Error result for the service point calls, which return errors instead of throwing
+     *
+     * Only PostNord's own explanation of a rejected request (e.g. "Invalid postal code") is passed on, because it
+     * helps shoppers. Anything else can be a raw response body (an HTML error page, internals), so it is replaced
+     * with a generic message; the details are logged by the caller. errorType tells callers which one it is.
+     */
+    private function servicePointError(Exception $e): array
+    {
+        if ($e instanceof PostnordApiFaultException) {
+            return ['error' => $this->redactor->redact($e->getMessage()), 'errorType' => self::ERROR_FAULT];
+        }
+        if ($e instanceof PostnordConnectionException) {
+            return ['error' => $e->getMessage(), 'errorType' => self::ERROR_CONNECTION];
+        }
+
+        return ['error' => 'PostNord returned an error. Please try again later.', 'errorType' => self::ERROR_OTHER];
     }
 
     /**
@@ -209,10 +240,7 @@ class PostnordClient
         } catch (Exception $e) {
             $this->logger->error('Error getting Service Point', ['exception' => $e]);
 
-            // the message is shown to shoppers in the pickup point search
-            return [
-                'error' => $this->redactor->redact($e->getMessage()),
-            ];
+            return $this->servicePointError($e);
         }
 
         if (!array_key_exists('servicePointInformationResponse', $response)) {
@@ -252,9 +280,7 @@ class PostnordClient
         } catch (Exception $e) {
             $this->logger->error('Error getting Service Point', ['exception' => $e]);
 
-            return [
-                'error' => $this->redactor->redact($e->getMessage()),
-            ];
+            return $this->servicePointError($e);
         }
 
         if (array_key_exists('servicePointInformationResponse', $response)) {

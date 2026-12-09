@@ -74,6 +74,40 @@ class PostnordClientErrorTest extends TestCase
 
         $result = $client->getServicePointsByAddress(['postalCode' => 'x', 'countryCode' => 'FI']);
 
-        $this->assertSame(['error' => 'Invalid postal code'], $result);
+        $this->assertSame(['error' => 'Invalid postal code', 'errorType' => PostnordClient::ERROR_FAULT], $result);
+    }
+
+    public function testServicePointSearchTimeoutIsMarkedAsConnectionError()
+    {
+        $client = $this->clientWithResponse($this->timeoutResponse());
+
+        $result = $client->getServicePointsByAddress(['postalCode' => '00100', 'countryCode' => 'FI']);
+
+        $this->assertSame(PostnordClient::ERROR_CONNECTION, $result['errorType']);
+    }
+
+    public function testServicePointSearchDoesNotPassOnOtherErrorBodies()
+    {
+        $page = '<html><body>502 Bad Gateway from internal-gw-17</body></html>';
+        $client = $this->clientWithResponse(new MockResponse($page, ['http_code' => 502]));
+
+        $result = $client->getServicePointsByAddress(['postalCode' => '00100', 'countryCode' => 'FI']);
+
+        $this->assertSame(PostnordClient::ERROR_OTHER, $result['errorType']);
+        $this->assertStringNotContainsString('internal-gw-17', $result['error']);
+    }
+
+    public function testTimeoutWhileReadingAnErrorBodyIsReportedWithoutTheUrl()
+    {
+        // the 503 status arrives, then the body stalls
+        $client = $this->clientWithResponse(new MockResponse([''], ['http_code' => 503]));
+
+        try {
+            $client->doRequest('GET', '/rest/test', ['query' => ['apikey' => self::KEY], 'timeout' => 1]);
+            $this->fail('Expected a PostnordConnectionException');
+        } catch (PostnordConnectionException $e) {
+            $this->assertStringNotContainsString(self::KEY, $e->getMessage());
+            $this->assertStringContainsString(self::KEY, $e->getPrevious()->getMessage());
+        }
     }
 }

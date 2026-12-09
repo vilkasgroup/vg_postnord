@@ -91,10 +91,21 @@ class ApiKeyRedactor
     /**
      * Monolog processor
      *
-     * @param array $record Monolog 1/2 log record
+     * @param array|\Monolog\LogRecord $record Monolog 1/2 log record array, or a Monolog 3 LogRecord
+     *
+     * @return array|\Monolog\LogRecord
      */
-    public function __invoke(array $record): array
+    public function __invoke($record)
     {
+        // Monolog 3, used if PrestaShop's own Monolog is upgraded (it is loaded before the module's)
+        if (is_object($record) && method_exists($record, 'with')) {
+            return $record->with(
+                message: $this->redact($record->message),
+                context: $this->redactValue($record->context),
+                extra: $this->redactValue($record->extra)
+            );
+        }
+
         foreach (['message', 'context', 'extra'] as $key) {
             if (array_key_exists($key, $record)) {
                 $record[$key] = $this->redactValue($record[$key]);

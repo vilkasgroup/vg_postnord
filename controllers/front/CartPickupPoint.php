@@ -47,10 +47,20 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
                     'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
                 ], 500);
             }
+            // PostNord's own explanations (e.g. "Invalid postal code") are shown as is, other errors as a
+            // translated generic message (the client has logged the details)
+            if (isset($pickupPoints['error']) && ($pickupPoints['errorType'] ?? null) !== PostnordClient::ERROR_FAULT) {
+                $pickupPoints = [
+                    'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
+                ];
+            }
             $this->renderResponse($pickupPoints, 200);
         } elseif ($action === 'save') {
+            $servicepointid = Tools::getValue('servicePointId');
+            if (!is_string($servicepointid) || $servicepointid === '') {
+                $this->renderResponse(['error' => 'invalid servicePointId'], 400);
+            }
             try {
-                $servicepointid = (string) Tools::getValue('servicePointId');
                 $this->savePickupPoint($Cart, $servicepointid);
             } catch (Throwable $e) {
                 Vg_postnord::getLogger()->error('Error saving pickup point', ['exception' => $e, 'id_cart' => $Cart->id]);

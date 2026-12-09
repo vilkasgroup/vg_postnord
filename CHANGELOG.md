@@ -3,6 +3,8 @@ NEXT VERSION
 * Security: don't show the PostNord API key to shoppers when a pickup point search fails
   with a network error (timeout, DNS, connection error); the storefront now shows a generic
   message and the details are logged
+* The pickup point search shows PostNord's own explanations (e.g. "Postalcode not found") as
+  before, but other errors, such as PostNord's error pages, only as a generic message
 * Security: remove the API key from all log files
 * The "Debug mode" setting now works: debug logs, which contain customer details, are only
   written when it is on
