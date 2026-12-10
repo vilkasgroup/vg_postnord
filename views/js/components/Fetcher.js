@@ -168,13 +168,32 @@ export default class Fetcher {
     }
 
     console.log(response["responseJSON"]);
-    if (!("error" in response["responseJSON"])) {
+    const error = this.getErrorMessage(response["responseJSON"]);
+    if (error === null) {
       console.log("Property 'error' not found in response data!");
       return;
     }
 
-    let error = response["responseJSON"]["error"];
     this.progressModal.addErrorMessage(error);
+  }
+
+  /**
+   * Our own endpoints return {error: "..."}. PrestaShop's denied permission check returns
+   * {status: false, message: "Access denied."} instead.
+   *
+   * @param {Object} json response JSON
+   *
+   * @returns {string|null}
+   */
+  getErrorMessage(json) {
+    if ("error" in json) {
+      return json["error"];
+    }
+    if ("message" in json) {
+      return json["message"];
+    }
+
+    return null;
   }
 
   /**
@@ -200,12 +219,12 @@ export default class Fetcher {
     }
 
     console.log(jqXHR["responseJSON"]);
-    if (!("error" in jqXHR["responseJSON"])) {
+    const error = this.getErrorMessage(jqXHR["responseJSON"]);
+    if (error === null) {
       console.log("Property 'error' not found in response data!");
       return;
     }
 
-    let error = jqXHR["responseJSON"]["error"];
     this.progressModal.addErrorMessage(error);
     this.progressModal.setLabelText(this.translations["error"]);
   }

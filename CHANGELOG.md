@@ -3,8 +3,10 @@ NEXT VERSION
 * Security: the order confirmation page no longer shows the pickup point of another
   customer's order when id_order is changed in the confirmation link
 * Security: check the employee's "Postnord Shipments" permissions on all admin actions:
-  view (read) for showing merged labels, add (create) for creating bookings and fetching labels,
-  edit (update) for editing bookings. Previously only the shipment list was checked
+  view (read) for the shipment list and showing labels that have already been fetched,
+  add (create) for creating bookings and fetching labels from PostNord, edit (update) for
+  editing bookings. Previously only the shipment list was checked. A denied request now
+  goes to the orders page with an "Access denied." message
 * Fix the service point search on the booking edit page being denied to all employees on
   PrestaShop 9
 
