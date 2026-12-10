@@ -36,19 +36,37 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
 
         $action = Tools::getValue('action');
 
+        // exception messages are not shown to shoppers: they can contain request URLs (with the API key),
+        // SQL errors and other internals, so they are only logged
         if ($action === 'search') {
             try {
                 $pickupPoints = $this->searchPickupPoints($Cart);
-            } catch (Exception $e) {
-                $this->renderResponse(['error' => $e->getMessage()], 500);
+            } catch (Throwable $e) {
+                Vg_postnord::getLogger()->error('Error searching for pickup points', ['exception' => $e, 'id_cart' => $Cart->id]);
+                $this->renderResponse([
+                    'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
+                ], 500);
+            }
+            // PostNord's own explanations (e.g. "Invalid postal code") are shown as is, other errors as a
+            // translated generic message (the client has logged the details)
+            if (isset($pickupPoints['error']) && ($pickupPoints['errorType'] ?? null) !== PostnordClient::ERROR_FAULT) {
+                $pickupPoints = [
+                    'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
+                ];
             }
             $this->renderResponse($pickupPoints, 200);
         } elseif ($action === 'save') {
+            $servicepointid = Tools::getValue('servicePointId');
+            if (!is_string($servicepointid) || $servicepointid === '') {
+                $this->renderResponse(['error' => 'invalid servicePointId'], 400);
+            }
             try {
-                $servicepointid = Tools::getValue('servicePointId');
                 $this->savePickupPoint($Cart, $servicepointid);
-            } catch (Exception $e) {
-                $this->renderResponse(['error' => $e->getMessage()], 500);
+            } catch (Throwable $e) {
+                Vg_postnord::getLogger()->error('Error saving pickup point', ['exception' => $e, 'id_cart' => $Cart->id]);
+                $this->renderResponse([
+                    'error' => $this->trans('Could not save the pickup point. Please try again.', [], 'Modules.Vgpostnord.Shop'),
+                ], 500);
             }
             $this->renderResponse([], 200);
         } else {
@@ -59,9 +77,9 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
     /**
      * Search for pickup points with the cart address.
      *
-     * Returns results directly from postnord api or an error
+     * Returns results directly from postnord api or an error (with the API key removed)
      *
-     * @throws Exception when fails
+     * @throws Throwable when fails
      */
     private function searchPickupPoints(Cart $Cart): array
     {

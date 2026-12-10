@@ -9,16 +9,19 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 use Exception;
-use Monolog\Formatter\LineFormatter;
-use Monolog\Handler\StreamHandler;
-use Monolog\Logger;
-use Psr\Log\AbstractLogger;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerInterface;
+use Vilkas\Postnord\Log\LoggerFactory;
 
 class PostnordClient
 {
+    /** errorType values in the error results of the service point calls */
+    public const ERROR_FAULT = 'fault';
+    public const ERROR_CONNECTION = 'connection';
+    public const ERROR_OTHER = 'other';
+
     /**
      * Client for making HTTP requests.
      *
@@ -43,7 +46,7 @@ class PostnordClient
     /**
      * Logger (Monolog by default).
      *
-     * @var AbstractLogger
+     * @var LoggerInterface
      */
     protected $logger;
 
@@ -64,17 +67,20 @@ class PostnordClient
         $this->apikey = $apikey;
 
         $this->httpClient = HttpClient::create();
+        $this->logger = LoggerFactory::create('vg_postnord_client', 'postnord-client.log');
+    }
 
-        if (defined('_PS_VERSION_') && defined('_PS_ROOT_DIR_')) {
-            $formatter = new LineFormatter(null, null, true, true);
-            $handler = new StreamHandler(_PS_ROOT_DIR_ . '/var/logs/postnord-client.log');
-            $handler->setFormatter($formatter);
+    /**
+     * Send a request with the API key
+     *
+     * PostNord accepts the key as an apikey query parameter or as an apikey header. The header keeps it out of the
+     * URL, which Symfony HttpClient includes in its exception messages, and those end up in logs and error messages.
+     */
+    private function request(string $method, string $url, array $options): ResponseInterface
+    {
+        $options['headers']['apikey'] = $this->apikey;
 
-            $this->logger = new Logger('vg_postnord_client');
-            $this->logger->pushHandler($handler);
-        } else {
-            $this->logger = new NullLogger();
-        }
+        return $this->httpClient->request($method, $url, $options);
     }
 
     /**
@@ -100,6 +106,7 @@ class PostnordClient
      *
      * @return array json_decoded response
      *
+     * @throws PostnordConnectionException on network errors
      * @throws Exception|ExceptionInterface
      */
     public function doRequest(string $method, string $endpoint, array $options): array
@@ -107,25 +114,33 @@ class PostnordClient
         $url = $this->buildUrl($endpoint);
 
         try {
-            $response = $this->httpClient->request($method, $url, $options);
+            $response = $this->request($method, $url, $options);
             $status = $response->getStatusCode();
         } catch (TransportExceptionInterface $e) {
             $this->logger->error(
                 'Network error occurred while making request',
-                ['exception' => $e->getMessage(), 'options' => json_encode($options)]
+                ['exception' => $e, 'method' => $method, 'endpoint' => $endpoint]
             );
-            throw $e;
+            // the options can contain customer details, so they are only logged in debug mode
+            $this->logger->debug('Failed request options', ['options' => json_encode($options)]);
+            throw new PostnordConnectionException($e);
         }
 
         try {
             // this will throw for all 300-599 and other errors
             $content = $response->getContent();
         } catch (HttpExceptionInterface $e) {
+            // reading the error body can fail at the network level too, and the catch below doesn't cover this block
+            try {
+                $content = $response->getContent(false);
+            } catch (TransportExceptionInterface $transportException) {
+                $this->logger->error('Network error occurred while getting response content', ['exception' => $transportException]);
+                throw new PostnordConnectionException($transportException);
+            }
+
             // for 400 error we can try to dig up a bit better response from the api
             // and throw it as a new exception for controllers to show
             if (Response::HTTP_BAD_REQUEST === $status) {
-                $content = $response->getContent(false);
-
                 $results = json_decode($content, true);
                 if (null === $results) {
                     $this->logger->error(
@@ -143,21 +158,21 @@ class PostnordClient
                         foreach ($compositeFaults as $compositeFault) {
                             $msg .= $compositeFault['explanationText'];
                         }
-                        throw new Exception($msg);
+                        throw new PostnordApiFaultException($msg);
                     }
                 }
             }
 
             // try to return the content as is, it probably contains some valid debug data
-            $content = $e->getResponse()->getContent(false);
             $this->logger->error(
                 'API request response other than 200',
                 ['status' => $status, 'content' => $content, 'exception' => $e]
             );
-            throw new Exception($content);
+            // the HTTP status as the code, for error messages that can't include the body
+            throw new Exception($content, $status);
         } catch (TransportExceptionInterface $e) {
             $this->logger->error('Network error occurred while getting response content', ['exception' => $e]);
-            throw $e;
+            throw new PostnordConnectionException($e);
         } catch (Exception $e) {
             $this->logger->error('Error getting response content', ['exception' => $e]);
             throw $e;
@@ -177,6 +192,35 @@ class PostnordClient
     }
 
     /**
+     * Error result for the service point calls, which return errors instead of throwing
+     *
+     * Only PostNord's own explanation of a rejected request (e.g. "Invalid postal code") is passed on, because it
+     * helps shoppers. Anything else can be a raw response body (an HTML error page, internals), so it is replaced
+     * with a generic message that only includes the HTTP status, as a hint for admins (e.g. 403 for a wrong API key;
+     * the storefront shows its own message instead); the details are logged by the caller. errorType tells callers
+     * which one it is.
+     */
+    private function servicePointError(Exception $e): array
+    {
+        if ($e instanceof PostnordApiFaultException) {
+            return ['error' => $e->getMessage(), 'errorType' => self::ERROR_FAULT];
+        }
+        if ($e instanceof PostnordConnectionException) {
+            return ['error' => $e->getMessage(), 'errorType' => self::ERROR_CONNECTION];
+        }
+
+        $status = $e->getCode();
+        if (is_int($status) && $status >= 400 && $status < 600) {
+            return [
+                'error' => sprintf('PostNord returned an error (HTTP %d). Please try again later.', $status),
+                'errorType' => self::ERROR_OTHER,
+            ];
+        }
+
+        return ['error' => 'PostNord returned an error. Please try again later.', 'errorType' => self::ERROR_OTHER];
+    }
+
+    /**
      * Get service points by address.
      *
      * https://guides.atdeveloper.postnord.com/#747cfedf-fa97-4145-8a3e-5031c38416f9
@@ -193,8 +237,7 @@ class PostnordClient
             'numberOfServicePoints' => 100, // let's try to keep this high enough by default
             'srId'                  => 'EPSG:4326', // https://en.wikipedia.org/wiki/World_Geodetic_System
         ];
-        $parameters = $this->mergeOptions($defaults, $parameters);
-        $options['query'] = $parameters;
+        $options['query'] = array_replace($defaults, $parameters);
         $options['timeout'] = 7;
 
         try {
@@ -202,9 +245,7 @@ class PostnordClient
         } catch (Exception $e) {
             $this->logger->error('Error getting Service Point', ['exception' => $e]);
 
-            return [
-                'error' => $e->getMessage(),
-            ];
+            return $this->servicePointError($e);
         }
 
         if (!array_key_exists('servicePointInformationResponse', $response)) {
@@ -236,17 +277,14 @@ class PostnordClient
             'returnType'     => 'json',
             'responseFilter' => 'public'
         ];
-        $parameters = $this->mergeOptions($defaults, $parameters);
-        $options['query'] = $parameters;
+        $options['query'] = array_replace($defaults, $parameters);
 
         try {
             $response = $this->doRequest('GET', '/rest/businesslocation/v5/servicepoints/ids', $options);
         } catch (Exception $e) {
             $this->logger->error('Error getting Service Point', ['exception' => $e]);
 
-            return [
-                'error' => $e->getMessage(),
-            ];
+            return $this->servicePointError($e);
         }
 
         if (array_key_exists('servicePointInformationResponse', $response)) {
@@ -265,9 +303,7 @@ class PostnordClient
      */
     public function getBasicServiceCodes(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest('GET', '/rest/shipment/v3/edi/servicecodes', $options);
@@ -323,9 +359,7 @@ class PostnordClient
      */
     public function getAdditionalServiceCodes(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest('GET', '/rest/shipment/v3/edi/adnlservicecodes', $options);
@@ -346,9 +380,7 @@ class PostnordClient
      */
     public function getValidCombinationsOfServiceCodes(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest(
@@ -373,9 +405,7 @@ class PostnordClient
      */
     public function getSurchargeHealthCheck(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest('GET', '/rest/location/v1/surcharge/manage/health', $options);
@@ -404,7 +434,6 @@ class PostnordClient
     {
         $options = [
             'query' => [
-                'apikey' => $this->apikey,
                 'customerNumber' => $customerNumber,
                 'countryCode' => $countryCode,
             ],
@@ -413,7 +442,7 @@ class PostnordClient
         $url = $this->buildUrl('/rest/shipment/v1/validate/customernumber');
 
         try {
-            $response = $this->httpClient->request('GET', $url, $options);
+            $response = $this->request('GET', $url, $options);
             $content = $response->getContent();
         } catch (ExceptionInterface $e) {
             $this->logger->error('Error validating customer number', ['exception' => $e->getMessage()]);
@@ -428,21 +457,6 @@ class PostnordClient
         $status = is_string($decoded) ? $decoded : $content;
 
         return 0 === strcasecmp('VALID', trim($status));
-    }
-
-    /**
-     * Helper for merging defaults and options. Options will overwrite defaults.
-     *
-     * Always injects apikey into parameters, it seems to be required for almost everything.
-     */
-    private function mergeOptions(array $defaults, array $options): array
-    {
-        // always inject apikey if it was not in the defaults
-        if (!array_key_exists('apikey', $defaults)) {
-            $defaults['apikey'] = $this->apikey;
-        }
-
-        return array_replace($defaults, $options);
     }
 
     /**
@@ -475,9 +489,7 @@ class PostnordClient
         array $labelInfo = [],
         array $pickupAddress = []
     ): array {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, $labelInfo);
-        $options['query'] = $parameters;
+        $options['query'] = $labelInfo;
         $options['json'] = $this->generateBooking(
             $customerEmail,
             $customerAddress,
@@ -526,9 +538,7 @@ class PostnordClient
      */
     public function getPDFLabelFromId(string $labelId, array $labelInfo): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, $labelInfo);
-        $options['query'] = $parameters;
+        $options['query'] = $labelInfo;
         $options['json'] = [['id' => $labelId]];
         try {
             $this->logger->debug('Get label with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
@@ -559,9 +569,7 @@ class PostnordClient
      */
     public function getReturnPDFLabelFromId(string $itemId, array $labelInfo): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, $labelInfo);
-        $options['query'] = $parameters;
+        $options['query'] = $labelInfo;
         $options['json'] = [['return' => ['id' => $itemId]]];
         try {
             $this->logger->debug('Get return label with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
