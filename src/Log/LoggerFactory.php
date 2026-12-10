@@ -16,7 +16,6 @@ use Psr\Log\NullLogger;
  *
  * - Files in var/logs, one per day, the last MAX_FILES days are kept
  * - Debug messages, which contain customer details, are only written in debug mode (module setting)
- * - API keys are removed from everything that is logged
  */
 class LoggerFactory
 {
@@ -26,11 +25,10 @@ class LoggerFactory
     public const MAX_FILES = 30;
 
     /**
-     * @param string   $channel  Monolog channel name
-     * @param string   $filename File name in var/logs, the date is added before the extension
-     * @param string[] $secrets  API keys to remove from log messages, in addition to the configured one
+     * @param string $channel  Monolog channel name
+     * @param string $filename File name in var/logs, the date is added before the extension
      */
-    public static function create(string $channel, string $filename, array $secrets = []): LoggerInterface
+    public static function create(string $channel, string $filename): LoggerInterface
     {
         // outside PrestaShop, e.g. in tests
         if (!defined('_PS_VERSION_') || !defined('_PS_ROOT_DIR_')) {
@@ -40,7 +38,6 @@ class LoggerFactory
         $debug = false;
         if (class_exists('Configuration')) {
             $debug = (bool) Configuration::get('VG_POSTNORD_DEBUG_MODE');
-            $secrets[] = Configuration::get('VG_POSTNORD_APIKEY');
         }
 
         $handler = new RotatingFileHandler(
@@ -52,7 +49,6 @@ class LoggerFactory
 
         $logger = new Logger($channel);
         $logger->pushHandler($handler);
-        $logger->pushProcessor(new ApiKeyRedactor($secrets));
 
         return $logger;
     }

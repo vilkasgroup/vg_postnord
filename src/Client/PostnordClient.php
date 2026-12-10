@@ -9,10 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 use Exception;
 use Psr\Log\LoggerInterface;
-use Vilkas\Postnord\Log\ApiKeyRedactor;
 use Vilkas\Postnord\Log\LoggerFactory;
 
 class PostnordClient
@@ -51,13 +51,6 @@ class PostnordClient
     protected $logger;
 
     /**
-     * Removes the API key from error messages.
-     *
-     * @var ApiKeyRedactor
-     */
-    protected $redactor;
-
-    /**
      * @throws Exception
      */
     public function __construct(string $host, string $apikey)
@@ -74,18 +67,20 @@ class PostnordClient
         $this->apikey = $apikey;
 
         $this->httpClient = HttpClient::create();
-        $this->redactor = new ApiKeyRedactor([$apikey]);
-        $this->logger = LoggerFactory::create('vg_postnord_client', 'postnord-client.log', [$apikey]);
+        $this->logger = LoggerFactory::create('vg_postnord_client', 'postnord-client.log');
     }
 
     /**
-     * Request options without the API key, for logging
+     * Send a request with the API key
+     *
+     * PostNord accepts the key as an apikey query parameter or as an apikey header. The header keeps it out of the
+     * URL, which Symfony HttpClient includes in its exception messages, and those end up in logs and error messages.
      */
-    private function withoutApiKey(array $options): array
+    private function request(string $method, string $url, array $options): ResponseInterface
     {
-        unset($options['query']['apikey']);
+        $options['headers']['apikey'] = $this->apikey;
 
-        return $options;
+        return $this->httpClient->request($method, $url, $options);
     }
 
     /**
@@ -119,7 +114,7 @@ class PostnordClient
         $url = $this->buildUrl($endpoint);
 
         try {
-            $response = $this->httpClient->request($method, $url, $options);
+            $response = $this->request($method, $url, $options);
             $status = $response->getStatusCode();
         } catch (TransportExceptionInterface $e) {
             $this->logger->error(
@@ -127,7 +122,7 @@ class PostnordClient
                 ['exception' => $e, 'method' => $method, 'endpoint' => $endpoint]
             );
             // the options can contain customer details, so they are only logged in debug mode
-            $this->logger->debug('Failed request options', ['options' => json_encode($this->withoutApiKey($options))]);
+            $this->logger->debug('Failed request options', ['options' => json_encode($options)]);
             throw new PostnordConnectionException($e);
         }
 
@@ -205,7 +200,7 @@ class PostnordClient
     private function servicePointError(Exception $e): array
     {
         if ($e instanceof PostnordApiFaultException) {
-            return ['error' => $this->redactor->redact($e->getMessage()), 'errorType' => self::ERROR_FAULT];
+            return ['error' => $e->getMessage(), 'errorType' => self::ERROR_FAULT];
         }
         if ($e instanceof PostnordConnectionException) {
             return ['error' => $e->getMessage(), 'errorType' => self::ERROR_CONNECTION];
@@ -231,8 +226,7 @@ class PostnordClient
             'numberOfServicePoints' => 100, // let's try to keep this high enough by default
             'srId'                  => 'EPSG:4326', // https://en.wikipedia.org/wiki/World_Geodetic_System
         ];
-        $parameters = $this->mergeOptions($defaults, $parameters);
-        $options['query'] = $parameters;
+        $options['query'] = array_replace($defaults, $parameters);
         $options['timeout'] = 7;
 
         try {
@@ -272,8 +266,7 @@ class PostnordClient
             'returnType'     => 'json',
             'responseFilter' => 'public'
         ];
-        $parameters = $this->mergeOptions($defaults, $parameters);
-        $options['query'] = $parameters;
+        $options['query'] = array_replace($defaults, $parameters);
 
         try {
             $response = $this->doRequest('GET', '/rest/businesslocation/v5/servicepoints/ids', $options);
@@ -299,9 +292,7 @@ class PostnordClient
      */
     public function getBasicServiceCodes(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest('GET', '/rest/shipment/v3/edi/servicecodes', $options);
@@ -357,9 +348,7 @@ class PostnordClient
      */
     public function getAdditionalServiceCodes(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest('GET', '/rest/shipment/v3/edi/adnlservicecodes', $options);
@@ -380,9 +369,7 @@ class PostnordClient
      */
     public function getValidCombinationsOfServiceCodes(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest(
@@ -407,9 +394,7 @@ class PostnordClient
      */
     public function getSurchargeHealthCheck(): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, []);
-        $options['query'] = $parameters;
+        $options = [];
 
         try {
             $response = $this->doRequest('GET', '/rest/location/v1/surcharge/manage/health', $options);
@@ -438,7 +423,6 @@ class PostnordClient
     {
         $options = [
             'query' => [
-                'apikey' => $this->apikey,
                 'customerNumber' => $customerNumber,
                 'countryCode' => $countryCode,
             ],
@@ -447,7 +431,7 @@ class PostnordClient
         $url = $this->buildUrl('/rest/shipment/v1/validate/customernumber');
 
         try {
-            $response = $this->httpClient->request('GET', $url, $options);
+            $response = $this->request('GET', $url, $options);
             $content = $response->getContent();
         } catch (ExceptionInterface $e) {
             $this->logger->error('Error validating customer number', ['exception' => $e->getMessage()]);
@@ -462,21 +446,6 @@ class PostnordClient
         $status = is_string($decoded) ? $decoded : $content;
 
         return 0 === strcasecmp('VALID', trim($status));
-    }
-
-    /**
-     * Helper for merging defaults and options. Options will overwrite defaults.
-     *
-     * Always injects apikey into parameters, it seems to be required for almost everything.
-     */
-    private function mergeOptions(array $defaults, array $options): array
-    {
-        // always inject apikey if it was not in the defaults
-        if (!array_key_exists('apikey', $defaults)) {
-            $defaults['apikey'] = $this->apikey;
-        }
-
-        return array_replace($defaults, $options);
     }
 
     /**
@@ -509,9 +478,7 @@ class PostnordClient
         array $labelInfo = [],
         array $pickupAddress = []
     ): array {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, $labelInfo);
-        $options['query'] = $parameters;
+        $options['query'] = $labelInfo;
         $options['json'] = $this->generateBooking(
             $customerEmail,
             $customerAddress,
@@ -523,7 +490,7 @@ class PostnordClient
         );
 
         try {
-            $this->logger->debug('Create booking with:' . PHP_EOL . json_encode($this->withoutApiKey($options), JSON_PRETTY_PRINT));
+            $this->logger->debug('Create booking with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
             if (empty($labelInfo)) {
                 $response = $this->doRequest('POST', '/rest/shipment/v3/edi', $options);
             } else {
@@ -560,12 +527,10 @@ class PostnordClient
      */
     public function getPDFLabelFromId(string $labelId, array $labelInfo): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, $labelInfo);
-        $options['query'] = $parameters;
+        $options['query'] = $labelInfo;
         $options['json'] = [['id' => $labelId]];
         try {
-            $this->logger->debug('Get label with:' . PHP_EOL . json_encode($this->withoutApiKey($options), JSON_PRETTY_PRINT));
+            $this->logger->debug('Get label with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
             $response = $this->doRequest('POST', '/rest/shipment/v3/labels/ids/pdf', $options);
             if (isset(
                 $response['labelPrintout'][0]['printout']['data']
@@ -593,12 +558,10 @@ class PostnordClient
      */
     public function getReturnPDFLabelFromId(string $itemId, array $labelInfo): array
     {
-        $defaults = [];
-        $parameters = $this->mergeOptions($defaults, $labelInfo);
-        $options['query'] = $parameters;
+        $options['query'] = $labelInfo;
         $options['json'] = [['return' => ['id' => $itemId]]];
         try {
-            $this->logger->debug('Get return label with:' . PHP_EOL . json_encode($this->withoutApiKey($options), JSON_PRETTY_PRINT));
+            $this->logger->debug('Get return label with:' . PHP_EOL . json_encode($options, JSON_PRETTY_PRINT));
             $response = $this->doRequest('POST', '/rest/shipment/v3/returns/ids/labels/pdf', $options);
             $responseWithoutBase64 = $response;
             foreach ($responseWithoutBase64['labelPrintout'] as &$printout) {

@@ -5,7 +5,8 @@ NEXT VERSION
   message and the details are logged
 * The pickup point search shows PostNord's own explanations (e.g. "Postalcode not found") as
   before, but other errors, such as PostNord's error pages, only as a generic message
-* Security: remove the API key from all log files
+* Security: send the API key to PostNord in an apikey header instead of the URL, so it is no
+  longer in error messages or log files
 * The "Debug mode" setting now works: debug logs, which contain customer details, are only
   written when it is on
 * Log files are rotated daily (postnord-YYYY-MM-DD.log, postnord-client-YYYY-MM-DD.log) and
