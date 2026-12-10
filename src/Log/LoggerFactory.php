@@ -14,15 +14,15 @@ use Psr\Log\NullLogger;
 /**
  * Creates the module's loggers
  *
- * - Files in var/logs, one per day, the last MAX_FILES days are kept
+ * - Files in var/logs, one per month (e.g. postnord-2026-12.log), the last MAX_FILES months are kept
  * - Debug messages, which contain customer details, are only written in debug mode (module setting)
  */
 class LoggerFactory
 {
     /**
-     * How many daily log files to keep
+     * How many monthly log files to keep, per logger
      */
-    public const MAX_FILES = 30;
+    public const MAX_FILES = 3;
 
     /**
      * @param string $channel  Monolog channel name
@@ -45,6 +45,7 @@ class LoggerFactory
             self::MAX_FILES,
             $debug ? Logger::DEBUG : Logger::INFO
         );
+        $handler->setFilenameFormat('{filename}-{date}', RotatingFileHandler::FILE_PER_MONTH);
         $handler->setFormatter(new LineFormatter(null, null, true, true));
 
         $logger = new Logger($channel);

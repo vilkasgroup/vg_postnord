@@ -9,9 +9,9 @@ NEXT VERSION
   longer in error messages or log files
 * The "Debug mode" setting now works: debug logs, which contain customer details, are only
   written when it is on
-* Log files are rotated daily (postnord-YYYY-MM-DD.log, postnord-client-YYYY-MM-DD.log) and
-  kept for 30 days. The old postnord.log and postnord-client.log are no longer written to and
-  can contain API keys and customer details: delete them
+* Log files are rotated monthly (postnord-YYYY-MM.log, postnord-client-YYYY-MM.log) and the
+  last 3 months are kept. The old postnord.log and postnord-client.log are no longer written to
+  and can contain API keys and customer details: delete them
 * Escape PostNord data and error messages in the pickup point selectors
 
 20261001 v1.1.6
