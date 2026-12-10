@@ -168,7 +168,8 @@ class PostnordClient
                 'API request response other than 200',
                 ['status' => $status, 'content' => $content, 'exception' => $e]
             );
-            throw new Exception($content);
+            // the HTTP status as the code, for error messages that can't include the body
+            throw new Exception($content, $status);
         } catch (TransportExceptionInterface $e) {
             $this->logger->error('Network error occurred while getting response content', ['exception' => $e]);
             throw new PostnordConnectionException($e);
@@ -195,7 +196,9 @@ class PostnordClient
      *
      * Only PostNord's own explanation of a rejected request (e.g. "Invalid postal code") is passed on, because it
      * helps shoppers. Anything else can be a raw response body (an HTML error page, internals), so it is replaced
-     * with a generic message; the details are logged by the caller. errorType tells callers which one it is.
+     * with a generic message that only includes the HTTP status, as a hint for admins (e.g. 403 for a wrong API key;
+     * the storefront shows its own message instead); the details are logged by the caller. errorType tells callers
+     * which one it is.
      */
     private function servicePointError(Exception $e): array
     {
@@ -204,6 +207,14 @@ class PostnordClient
         }
         if ($e instanceof PostnordConnectionException) {
             return ['error' => $e->getMessage(), 'errorType' => self::ERROR_CONNECTION];
+        }
+
+        $status = $e->getCode();
+        if (is_int($status) && $status >= 400 && $status < 600) {
+            return [
+                'error' => sprintf('PostNord returned an error (HTTP %d). Please try again later.', $status),
+                'errorType' => self::ERROR_OTHER,
+            ];
         }
 
         return ['error' => 'PostNord returned an error. Please try again later.', 'errorType' => self::ERROR_OTHER];

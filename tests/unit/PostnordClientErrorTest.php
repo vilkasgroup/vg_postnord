@@ -158,6 +158,8 @@ class PostnordClientErrorTest extends TestCase
 
         $this->assertSame(PostnordClient::ERROR_OTHER, $result['errorType']);
         $this->assertStringNotContainsString('internal-gw-17', $result['error']);
+        // the status is kept as a hint for admins; the storefront replaces the whole message
+        $this->assertStringContainsString('HTTP 502', $result['error']);
     }
 
     public function testTimeoutWhileReadingAnErrorBodyIsReportedAsConnectionError()
