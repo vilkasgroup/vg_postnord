@@ -154,7 +154,7 @@ $(document).ready(function () {
                 $resultsDiv.find('.vg_postnord_pickupPoint').first().click();
                 $('button[name="confirmDeliveryOption"]').attr("disabled", false)
             } else if (resp.error) {
-                $resultsDiv.html('<h3 class="alert alert-warning">' + vgPostnordEscapeHtml(resp.error) + '</h3>');
+                $resultsDiv.append($('<h3 class="alert alert-warning">').text(resp.error));
             } else {
                 $resultsDiv.html('<h3 class="alert alert-warning">Unknown error, please try again later</h3>');
                 console.error(resp);
@@ -162,7 +162,7 @@ $(document).ready(function () {
         }).fail(function (jqXHR, textStatus) {
             console.error(jqXHR);
             const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || jqXHR.statusText;
-            $resultsDiv.html('<h3 class="alert alert-warning">' + vgPostnordEscapeHtml(message) + '</h3>');
+            $resultsDiv.empty().append($('<h3 class="alert alert-warning">').text(message));
         }).always(function () {
             $resultsDiv.removeClass('vg_postnord_loading');
             $button.prop('disabled', false);
@@ -212,29 +212,40 @@ $(document).ready(function () {
     });
 
     /**
-     * Render one pickup point as html. data from pickupoint api
+     * Render one pickup point, data from the pickup point api
+     *
+     * The elements are built with jQuery and PostNord's data is set with .text() and .attr(), so it is never
+     * parsed as HTML.
      */
     function renderPickupPoint($servicePoint, $i) {
         console.debug($servicePoint);
 
-        const e = vgPostnordEscapeHtml;
         const address = $servicePoint.visitingAddress;
+        const servicePointId = $servicePoint.servicePointId;
 
-        // the id is passed through a data attribute, so it never ends up inside inline JavaScript
-        let html = `
-        <div class="vg_postnord_pickupPoint col-md-4 col-xs-12" data-service-point-id="${e($servicePoint.servicePointId)}"
-             onclick="VgPostnordStorePickupPoint(this, this.dataset.servicePointId)">
-          <h4 class="vg_postnord_pickup_name">${e($servicePoint.name)}</h4>
-          <p class="vg_postnord_pickup_street">${e(address.streetName)} ${e(address.streetNumber)}</p>
-          <p class="vg_postnord_pickup_zipcity">${e(address.postalCode)} ${e(address.city)}</p>
-        </div>
-        `;
+        const $pickupPoint = $('<div class="vg_postnord_pickupPoint col-md-4 col-xs-12">')
+            .attr('data-service-point-id', servicePointId)
+            .append(
+                $('<h4 class="vg_postnord_pickup_name">').text($servicePoint.name),
+                $('<p class="vg_postnord_pickup_street">').text(joinParts(address.streetName, address.streetNumber)),
+                $('<p class="vg_postnord_pickup_zipcity">').text(joinParts(address.postalCode, address.city))
+            )
+            .on('click', function () {
+                VgPostnordStorePickupPoint(this, servicePointId);
+            });
 
         if (($i + 1) % 3 === 0) {
-            html += '<div class="clearfix visible-xs-block"></div>'
+            return [$pickupPoint, $('<div class="clearfix visible-xs-block">')];
         }
 
-        return html;
+        return $pickupPoint;
+    }
+
+    /**
+     * Join the given values with spaces, leaving out missing ones
+     */
+    function joinParts(...parts) {
+        return parts.filter((part) => part !== null && part !== undefined).join(' ');
     }
 
     /**
@@ -261,18 +272,6 @@ $(document).ready(function () {
       extraContentWrapper.css('max-height', innerContent[0].scrollHeight + 'px');
     }
 });
-
-/**
- * Escape text for use in HTML content and quoted attribute values
- */
-function vgPostnordEscapeHtml(value) {
-    return String(value === null || value === undefined ? '' : value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
 
 /**
  * Store pickup point

@@ -55,7 +55,7 @@ $(document).ready(function () {
 
             const error = jqXHR.responseJSON
             const message = (error && error.error) || jqXHR.statusText
-            $tableBody.html('<h3 class="alert alert-warning">' + escapeHtml(message) + '</h3>');
+            $tableBody.empty().append($('<h3 class="alert alert-warning">').text(message));
         }).always(function () {
             $button.prop('disabled', false);
             $button.html($buttonText)
@@ -65,38 +65,30 @@ $(document).ready(function () {
     });
 
     /**
-     * Escape text for use in HTML content and quoted attribute values
-     */
-    function escapeHtml(value) {
-        return String(value === null || value === undefined ? '' : value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    /**
-     * Render one pickup point as html. data from pickupoint api
+     * Render one pickup point as a table row, data from the pickup point api
+     *
+     * The elements are built with jQuery and PostNord's data is set with .val() and a text node, so it is never
+     * parsed as HTML.
      */
     function renderPickupPoint($servicePoint, $i, servicePointValue) {
         console.debug($servicePoint);
         const { servicePointId, servicePointDetail } = $servicePoint
-        let html = `
-        <tr><td>
-            <div class="form-check form-check-radio form-radio">
-                <label class="form-check-label">
-                    <input type="radio" id="vg_postnord_booking_servicepointid_${$i}"
-                    name="vg_postnord_booking[servicepointid]"
-                    required="required" class="form-check-input" value="${escapeHtml(servicePointId)}"
-                    ${servicePointId == servicePointValue ? 'checked' : ''}>
-                    <i class="form-check-round"></i>
-                    ${escapeHtml(servicePointDetail)}
-                </label>
-            </div>
-        </td></tr>`;
 
-        return html;
+        const $radio = $('<input type="radio" name="vg_postnord_booking[servicepointid]" required="required" class="form-check-input">')
+            .attr('id', 'vg_postnord_booking_servicepointid_' + $i)
+            .attr('checked', servicePointId == servicePointValue)
+            .val(servicePointId);
+
+        const $label = $('<label class="form-check-label">').append(
+            $radio,
+            $('<i class="form-check-round">'),
+            // the space the old HTML template had between the icon and the text
+            document.createTextNode(' ' + (servicePointDetail === null || servicePointDetail === undefined ? '' : servicePointDetail))
+        );
+
+        return $('<tr>').append(
+            $('<td>').append($('<div class="form-check form-check-radio form-radio">').append($label))
+        );
     }
 
     // trigger search when changing service point to prefill the results
