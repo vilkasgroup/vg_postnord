@@ -12,7 +12,7 @@ use Exception;
 use Order;
 use iio\libmergepdf\Driver\TcpdiDriver;
 use iio\libmergepdf\Merger;
-use Monolog\Logger;
+use Psr\Log\LoggerInterface;
 use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
 use PrestaShopBundle\Security\Annotation\AdminSecurity;
 use PrestaShopBundle\Security\Annotation\ModuleActivated;
@@ -32,7 +32,7 @@ use Vilkas\Postnord\Grid\Filter\VgPostnordBookingQueryFilter;
 class VgPostnordBookingController extends FrameworkBundleAdminController
 {
     /**
-     * @var Logger
+     * @var LoggerInterface
      */
     private $logger;
 

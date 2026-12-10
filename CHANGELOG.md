@@ -1,5 +1,18 @@
 NEXT VERSION
 ========
+* Security: don't show the PostNord API key to shoppers when a pickup point search fails
+  with a network error (timeout, DNS, connection error); the storefront now shows a generic
+  message and the details are logged
+* The pickup point search shows PostNord's own explanations (e.g. "Postalcode not found") as
+  before, but other errors, such as PostNord's error pages, only as a generic message
+* Security: send the API key to PostNord in an apikey header instead of the URL, so it is no
+  longer in error messages or log files
+* The "Debug mode" setting now works: debug logs, which contain customer details, are only
+  written when it is on
+* Log files are rotated monthly (postnord-YYYY-MM.log, postnord-client-YYYY-MM.log) and the
+  last 3 months are kept. The old postnord.log and postnord-client.log are no longer written to
+  and can contain API keys and customer details: delete them
+* Escape PostNord data and error messages in the pickup point selectors
 * Security: the order confirmation page no longer shows the pickup point of another
   customer's order when id_order is changed in the confirmation link
 * Security: check the employee's "Postnord Shipments" permissions on all admin actions:

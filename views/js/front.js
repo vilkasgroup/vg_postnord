@@ -154,14 +154,15 @@ $(document).ready(function () {
                 $resultsDiv.find('.vg_postnord_pickupPoint').first().click();
                 $('button[name="confirmDeliveryOption"]').attr("disabled", false)
             } else if (resp.error) {
-                $resultsDiv.html('<h3 class="alert alert-warning">' + resp.error + '</h3>');
+                $resultsDiv.append($('<h3 class="alert alert-warning">').text(resp.error));
             } else {
                 $resultsDiv.html('<h3 class="alert alert-warning">Unknown error, please try again later</h3>');
                 console.error(resp);
             }
         }).fail(function (jqXHR, textStatus) {
             console.error(jqXHR);
-            $resultsDiv.html('<h3 class="alert alert-warning">' + jqXHR.statusText + '</h3>');
+            const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || jqXHR.statusText;
+            $resultsDiv.empty().append($('<h3 class="alert alert-warning">').text(message));
         }).always(function () {
             $resultsDiv.removeClass('vg_postnord_loading');
             $button.prop('disabled', false);
@@ -211,27 +212,40 @@ $(document).ready(function () {
     });
 
     /**
-     * Render one pickup point as html. data from pickupoint api
+     * Render one pickup point, data from the pickup point api
+     *
+     * The elements are built with jQuery and PostNord's data is set with .text() and .attr(), so it is never
+     * parsed as HTML.
      */
     function renderPickupPoint($servicePoint, $i) {
         console.debug($servicePoint);
 
-        let name = $servicePoint.name;
-        let servicePointId = $servicePoint.servicePointId;
+        const address = $servicePoint.visitingAddress;
+        const servicePointId = $servicePoint.servicePointId;
 
-        let html = `
-        <div class="vg_postnord_pickupPoint col-md-4 col-xs-12" onclick="VgPostnordStorePickupPoint(this, '${servicePointId}')">
-          <h4 class="vg_postnord_pickup_name">${name}</h4>
-          <p class="vg_postnord_pickup_street">${$servicePoint.visitingAddress.streetName} ${$servicePoint.visitingAddress.streetNumber}</p>
-          <p class="vg_postnord_pickup_zipcity">${$servicePoint.visitingAddress.postalCode} ${$servicePoint.visitingAddress.city}</p>
-        </div>
-        `;
+        const $pickupPoint = $('<div class="vg_postnord_pickupPoint col-md-4 col-xs-12">')
+            .attr('data-service-point-id', servicePointId)
+            .append(
+                $('<h4 class="vg_postnord_pickup_name">').text($servicePoint.name),
+                $('<p class="vg_postnord_pickup_street">').text(joinParts(address.streetName, address.streetNumber)),
+                $('<p class="vg_postnord_pickup_zipcity">').text(joinParts(address.postalCode, address.city))
+            )
+            .on('click', function () {
+                VgPostnordStorePickupPoint(this, servicePointId);
+            });
 
         if (($i + 1) % 3 === 0) {
-            html += '<div class="clearfix visible-xs-block"></div>'
+            return [$pickupPoint, $('<div class="clearfix visible-xs-block">')];
         }
 
-        return html;
+        return $pickupPoint;
+    }
+
+    /**
+     * Join the given values with spaces, leaving out missing ones
+     */
+    function joinParts(...parts) {
+        return parts.filter((part) => part !== null && part !== undefined).join(' ');
     }
 
     /**
