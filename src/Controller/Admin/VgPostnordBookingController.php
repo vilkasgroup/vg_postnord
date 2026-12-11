@@ -105,8 +105,6 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Service point search for the booking edit page, so it needs the same permission as that page.
-     * (Not `is_granted(['update'], ...)`: since Symfony 5, an array attribute makes every voter abstain, which denies
-     * access to everyone.)
      *
      * @AdminSecurity("is_granted('update', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      *
