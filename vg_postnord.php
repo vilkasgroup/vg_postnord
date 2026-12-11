@@ -1500,21 +1500,27 @@ class Vg_postnord extends CarrierModule
             return;
         }
 
-        // most recently sent first, as that one's code is the order's tracking number. Sorted here, not in SQL:
-        // the booking being sent may not be saved yet. Unsent bookings have no tracking data.
+        // the most recently sent booking gave the order its tracking number. Sorted here, not in SQL:
+        // the booking being sent may not be saved yet
         $bookings = $bookingRepository->findBy(['id_order' => $id_order]);
         usort($bookings, function (VgPostnordBooking $a, VgPostnordBooking $b) {
             return [$b->isFinalized(), $b->getId()] <=> [$a->isFinalized(), $a->getId()];
         });
-        foreach ($bookings as $booking) {
-            $trackingData = $booking->getTrackingData();
-            if (empty($trackingData)) {
-                continue;
-            }
-
-            // the first parcel's code, the same one the order's tracking number gets
-            $params["extra_template_vars"]["{followup}"] = $trackingData[0]['url'];
+        $booking = $bookings[0] ?? null;
+        if (!$booking || !$booking->isFinalized()) {
             return;
+        }
+
+        // link the order's tracking number: the booking's first parcel code
+        $codes = json_decode((string) $booking->getIdLabelExternal(), true);
+        if (empty($codes)) {
+            return;
+        }
+        foreach ($booking->getTrackingData() as $tracking) {
+            if ($tracking['label'] === (string) reset($codes)) {
+                $params["extra_template_vars"]["{followup}"] = $tracking['url'];
+                return;
+            }
         }
     }
 
