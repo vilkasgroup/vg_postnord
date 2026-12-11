@@ -18,8 +18,9 @@ NEXT VERSION
 * Security: check the employee's "Postnord Shipments" permissions on all admin actions:
   view (read) for the shipment list and showing labels that have already been fetched,
   add (create) for creating bookings and fetching labels from PostNord, edit (update) for
-  editing bookings. Previously only the shipment list was checked. A denied request now
-  goes to the orders page with an "Access denied." message
+  editing bookings. Previously only the shipment list was checked. A denied request shows
+  an "Access denied." message on the order's page or, when the order isn't known, on the
+  orders page
 * Upgrading gives view, add and edit on the "Postnord Shipments" tab to the profiles that
   could already use the module: those with view permission on the module (they see its
   buttons on the order page) or on the tab. Check them in Advanced Parameters > Team >
