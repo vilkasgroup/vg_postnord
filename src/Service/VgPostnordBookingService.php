@@ -8,6 +8,7 @@ use Cart;
 use Configuration;
 use Country;
 use Customer;
+use Db;
 use Exception;
 use Order;
 use OrderCarrier;
@@ -118,15 +119,46 @@ class VgPostnordBookingService
     }
 
     /**
-     * @param VgPostnordBooking $booking
+     * Send the booking to PostNord and save its label, unless that has already been done
      *
-     * @return VgPostnordBooking
+     * Only one label fetch runs at a time per order: a second one, such as from a double-click, fails at once
+     * instead of creating another shipment.
      *
      * @throws Exception
      * @throws PrestaShopException
      * @throws ExceptionInterface
      */
     public function sendBookingAndGenerateLabel(VgPostnordBooking $booking): VgPostnordBooking
+    {
+        $lock = Db::getInstance()->escape("vg_postnord_" . md5(_DB_NAME_ . _DB_PREFIX_) . "_order_" . (int) $booking->getIdOrder());
+        if (!Db::getInstance()->getValue("SELECT GET_LOCK('" . $lock . "', 0)")) {
+            $msg = $this->translator->trans("A label is already being fetched for this order. Wait a moment, then reload the order page.", [], "Modules.Vgpostnord.Service");
+            throw new Exception($msg);
+        }
+
+        try {
+            // another request may have sent the booking after this one loaded it
+            $this->entityManager->refresh($booking);
+            if ($booking->isFinalized() && $booking->getLabelData() !== null) {
+                return $booking;
+            }
+            if ($booking->getIdBookingExternal()) {
+                $msg = $this->translator->trans("This booking was already sent to PostNord (booking id %id%), but its label couldn't be saved. To avoid a second shipment it can't be sent again: check the shipment with PostNord and, if needed, create a new booking.", ["%id%" => $booking->getIdBookingExternal()], "Modules.Vgpostnord.Service");
+                throw new Exception($msg);
+            }
+
+            return $this->_sendBooking($booking);
+        } finally {
+            Db::getInstance()->getValue("SELECT RELEASE_LOCK('" . $lock . "')");
+        }
+    }
+
+    /**
+     * @throws Exception
+     * @throws PrestaShopException
+     * @throws ExceptionInterface
+     */
+    private function _sendBooking(VgPostnordBooking $booking): VgPostnordBooking
     {
         $order    = new Order($booking->getIdOrder());
         $cart     = new Cart($order->id_cart);
@@ -213,37 +245,27 @@ class VgPostnordBookingService
             $pickup_address
         );
 
-        $bookingResponse = $response["bookingResponse"];
-        $labelPrintout   = $response["labelPrintout"];
+        $bookingResponse = $response["bookingResponse"] ?? [];
+        $labelPrintout   = $response["labelPrintout"] ?? [];
 
-        // find all tracking urls in response
-        $search_result = array_filter($bookingResponse["idInformation"][0]["urls"], function ($url) {
-            return $url["type"] === "TRACKING";
-        });
-        $tracking_urls = array_column($search_result, "url") ?? null;
+        // save PostNord's booking id first: if the rest of the response can't be used, the booking must not be
+        // sent again, as that would create another shipment
+        if (!empty($bookingResponse["bookingId"])) {
+            $booking->setIdBookingExternal($bookingResponse["bookingId"]);
+            $this->entityManager->flush();
+        }
 
-        $label_ids = $label_data = [];
-        foreach ($labelPrintout as $lp) {
-            // the request may fail while the API still returns 200 OK,
-            // so check the status field
-            if (
-                array_key_exists("status", $lp["itemIds"][0])
-                && $lp["itemIds"][0]["status"] === "FAIL"
-            ) {
-                if (array_key_exists("errorResponse", $lp["itemIds"][0])) {
-                    $errorResponse = $lp["itemIds"][0]["errorResponse"];
-                    $msg = $this->translator->trans("createBooking returned status: 'FAIL'. Message: %msg%", ["%msg%" => $errorResponse["message"]], "Modules.Vgpostnord.Service");
-                    throw new Exception($msg);
-                }
-                $msg = $this->translator->trans("createBooking returned status: 'FAIL'. Could not parse response further. See logs for details.", [], "Modules.Vgpostnord.Service");
-                throw new Exception($msg);
+        try {
+            [$tracking_urls, $label_ids, $label_data] = $this->_readLabels($bookingResponse, $labelPrintout);
+        } catch (\Throwable $e) {
+            if (!$booking->getIdBookingExternal()) {
+                throw $e;
             }
-            $label_ids[]  = $lp["itemIds"][0]["itemIds"];
-            $label_data[] = $lp["printout"]["data"];
+            $msg = $this->translator->trans("PostNord received the booking (booking id %id%), but its label couldn't be read (%msg%). To avoid a second shipment, this booking can't be sent again: check the shipment with PostNord and, if needed, create a new booking.", ["%id%" => $booking->getIdBookingExternal(), "%msg%" => $e->getMessage()], "Modules.Vgpostnord.Service");
+            throw new Exception($msg, 0, $e);
         }
 
         $booking
-            ->setIdBookingExternal($bookingResponse["bookingId"])
             ->setTrackingUrl(json_encode($tracking_urls, JSON_UNESCAPED_SLASHES))
             ->setIdLabelExternal(json_encode($label_ids))
             ->setLabelData(json_encode($label_data))
@@ -274,6 +296,47 @@ class VgPostnordBookingService
     }
 
     /**
+     * Read the tracking URLs, parcel ids and label PDFs from PostNord's createBooking response
+     *
+     * @return array [tracking urls, parcel ids, base64 label PDFs]
+     *
+     * @throws Exception if a parcel failed or there are no labels
+     */
+    private function _readLabels(array $bookingResponse, array $labelPrintout): array
+    {
+        $urls = $bookingResponse["idInformation"][0]["urls"] ?? [];
+        $tracking_urls = array_column(array_filter($urls, function ($url) {
+            return ($url["type"] ?? null) === "TRACKING";
+        }), "url");
+
+        $label_ids = $label_data = [];
+        foreach ($labelPrintout as $lp) {
+            $item = $lp["itemIds"][0] ?? [];
+            // the request may fail while the API still returns 200 OK,
+            // so check the status field
+            if (($item["status"] ?? null) === "FAIL") {
+                if (isset($item["errorResponse"]["message"])) {
+                    $msg = $this->translator->trans("createBooking returned status: 'FAIL'. Message: %msg%", ["%msg%" => $item["errorResponse"]["message"]], "Modules.Vgpostnord.Service");
+                    throw new Exception($msg);
+                }
+                $msg = $this->translator->trans("createBooking returned status: 'FAIL'. Could not parse response further. See logs for details.", [], "Modules.Vgpostnord.Service");
+                throw new Exception($msg);
+            }
+            if (empty($item["itemIds"]) || empty($lp["printout"]["data"])) {
+                throw new Exception($this->translator->trans("A parcel's id or label is missing from PostNord's response.", [], "Modules.Vgpostnord.Service"));
+            }
+            $label_ids[]  = $item["itemIds"];
+            $label_data[] = $lp["printout"]["data"];
+        }
+
+        if (empty($label_data)) {
+            throw new Exception($this->translator->trans("PostNord's response has no labels.", [], "Modules.Vgpostnord.Service"));
+        }
+
+        return [$tracking_urls, $label_ids, $label_data];
+    }
+
+    /**
      * @param VgPostnordBooking $booking
      *
      * @return VgPostnordBooking
@@ -293,9 +356,12 @@ class VgPostnordBookingService
                 $id,
                 $label_info
             );
-            $data = array_filter($response['labelPrintout'], function ($element) {
-                return $element['printout']['labelFormat'] === 'PDF';
-            });
+            $data = array_values(array_filter($response['labelPrintout'] ?? [], function ($element) {
+                return ($element['printout']['labelFormat'] ?? null) === 'PDF';
+            }));
+            if (empty($data[0]['printout']['data'])) {
+                throw new Exception($this->translator->trans("PostNord's response has no PDF return label.", [], "Modules.Vgpostnord.Service"));
+            }
             $returnLabel[] = $data[0]['printout']['data'];
         }
         if (!empty($returnLabel)) {

@@ -341,7 +341,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
     }
 
     /**
-     * Create a new booking and fetch label (for ajax request)
+     * Fetch the order's label (for ajax request)
+     *
+     * Never creates a second shipment for an order: if it already has a label, that one is used. Otherwise its
+     * newest unsent booking is sent, or a new one is created.
      *
      * @param Request $request
      *
@@ -359,8 +362,29 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
         $bookingService = $this->get("vilkas.postnord.service.vgpostnordbookingservice");
 
+        // newest first. A booking PostNord received without a saved label is sent again only to get its error.
+        $sent = $received = $unsent = null;
+        foreach ($this->get("vilkas.postnord.repository.vgpostnordbooking")->findBy(["id_order" => $id_order], ["id" => "DESC"]) as $existing) {
+            if ($existing->isFinalized() && $existing->getLabelData() !== null) {
+                if (!$sent || $existing->isFinalized() > $sent->isFinalized()) {
+                    $sent = $existing;
+                }
+            } elseif ($existing->getIdBookingExternal()) {
+                $received = $received ?? $existing;
+            } else {
+                $unsent = $unsent ?? $existing;
+            }
+        }
+        if ($sent) {
+            return $this->json([
+                "success"    => "Order " . $id_order . " already has a label",
+                "id_order"   => $id_order,
+                "id_booking" => $sent->getId()
+            ]);
+        }
+
         try {
-            $booking = $bookingService->createBlankBooking($id_order);
+            $booking = $received ?? $unsent ?? $bookingService->createBlankBooking($id_order);
             $booking = $bookingService->sendBookingAndGenerateLabel($booking);
         } catch (\Throwable $e) {
             $this->logger->error("Error fetching label (ajax)", [
