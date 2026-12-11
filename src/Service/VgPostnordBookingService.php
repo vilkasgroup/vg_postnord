@@ -249,12 +249,25 @@ class VgPostnordBookingService
             ->setLabelData(json_encode($label_data))
             ->setFinalized(new \DateTime())
         ;
+        // save now: PostNord has created the shipment, and nothing later in this request is sure to flush
+        $this->entityManager->flush();
 
-        $this->addTrackingCodesToOrderCarrier($order, $label_ids);
-        $order->setCurrentState(Configuration::get("PS_OS_SHIPPING"), $this->context->getContext()->employee->id);
+        // a retry would only show the saved label, so say what is left to do by hand
+        try {
+            $this->addTrackingCodesToOrderCarrier($order, $label_ids);
+            $order->setCurrentState(Configuration::get("PS_OS_SHIPPING"), $this->context->getContext()->employee->id);
+        } catch (\Throwable $e) {
+            $msg = $this->translator->trans("The shipment was created and its label saved, but adding the tracking number or changing the order status failed: %msg%", ["%msg%" => $e->getMessage()], "Modules.Vgpostnord.Service");
+            throw new Exception($msg, 0, $e);
+        }
 
         if (Configuration::get('VG_POSTNORD_FETCH_BOTH')) {
-            $this->getReturnLabel($booking);
+            try {
+                $this->getReturnLabel($booking);
+            } catch (\Throwable $e) {
+                $msg = $this->translator->trans("The shipment was created and its label saved, but fetching the return label failed: %msg%", ["%msg%" => $e->getMessage()], "Modules.Vgpostnord.Service");
+                throw new Exception($msg, 0, $e);
+            }
         }
 
         return $booking;
