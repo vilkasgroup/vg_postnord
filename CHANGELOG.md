@@ -27,6 +27,13 @@ NEXT VERSION
   Permissions after upgrading. Other profiles get no permissions
 * Fix the service point search on the booking edit page being denied to all employees on
   PrestaShop 9
+* The order's tracking number is now the first parcel's code of the most recently sent
+  booking. Before, codes were appended to it, and once they no longer fit in its 64 characters
+  (a fourth parcel or shipment) the new codes were dropped, so a shipment with 4 or more
+  parcels got no tracking number at all. All codes are still listed on the admin order page,
+  but shoppers now see only the latest shipment's first code
+* The tracking link in the "shipped" email now links the order's tracking number. Before, it
+  came from the order's oldest booking, and was missing if that booking had no label
 
 20261001 v1.1.6
 ========

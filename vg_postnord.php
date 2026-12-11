@@ -1493,32 +1493,35 @@ class Vg_postnord extends CarrierModule
         } catch (Exception $e) {
             $this->logger->error('Error getting entity manager or repository', [
                 'exception' => $e,
-                'hook'      => 'displayAdminOrderMain',
+                'hook'      => 'actionGetExtraMailTemplateVars',
                 'id_order'  => $id_order
             ]);
 
             return;
         }
 
-        $bookings = $bookingRepository->findBy(['id_order' => $id_order], ['id' => 'DESC']);
-        if (!count($bookings)) {
-            return;
-        }
-        $lastBooking = $bookings[array_key_last($bookings)];
-
-        // booking can have multiple codes, take the last one (arbitrary decision)
-        $trackingData = $lastBooking->getTrackingData();
-        if (!count($trackingData)) {
-            return;
-        }
-        $lastTracking = $trackingData[array_key_last($trackingData)];
-        if (!array_key_exists('url', $lastTracking)) {
+        // the most recently sent booking gave the order its tracking number. Sorted here, not in SQL:
+        // the booking being sent may not be saved yet
+        $bookings = $bookingRepository->findBy(['id_order' => $id_order]);
+        usort($bookings, function (VgPostnordBooking $a, VgPostnordBooking $b) {
+            return [$b->isFinalized(), $b->getId()] <=> [$a->isFinalized(), $a->getId()];
+        });
+        $booking = $bookings[0] ?? null;
+        if (!$booking || !$booking->isFinalized()) {
             return;
         }
 
-        // and set it to followup for the email
-        $url = $lastTracking['url'];
-        $params["extra_template_vars"]["{followup}"] = $url;
+        // link the order's tracking number: the booking's first parcel code
+        $codes = json_decode((string) $booking->getIdLabelExternal(), true);
+        if (empty($codes)) {
+            return;
+        }
+        foreach ($booking->getTrackingData() as $tracking) {
+            if ($tracking['label'] === (string) reset($codes)) {
+                $params["extra_template_vars"]["{followup}"] = $tracking['url'];
+                return;
+            }
+        }
     }
 
     /**
