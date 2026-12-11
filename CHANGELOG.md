@@ -27,6 +27,15 @@ NEXT VERSION
   Permissions after upgrading. Other profiles get no permissions
 * Fix the service point search on the booking edit page being denied to all employees on
   PrestaShop 9
+* Fix the pickup point list not loading at checkout for carriers with "Not to outdoor parcel
+  locker" (M7) when PostNord's results included an outdoor locker
+* The booking edit page's pickup point search now also leaves out outdoor lockers for carriers
+  with M7, and says when nothing was found instead of showing "Bad Request"
+* The placeholder pickup points shown while searching can no longer be chosen
+* If PostNord can't be reached when an order is placed, the pickup point's details are no
+  longer saved as the error. They are fetched again when the booking is sent, and orders saved
+  with the error by earlier versions are handled the same way
+* An unknown pickup point id gives an error on the booking form instead of a server error
 
 20261001 v1.1.6
 ========

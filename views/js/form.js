@@ -43,6 +43,9 @@ $(document).ready(function () {
                     servicePoint.forEach((element, i) => {
                         $tableBody.append(renderPickupPoint(element, i, servicePointValue))
                     });
+                    if (servicePoint.length === 0) {
+                        $tableBody.append($('<h3 class="alert alert-warning">').text('No pickup points found.'));
+                    }
                 }
             } catch (error) {
                 $tableBody.html(`<h3 class="alert alert-warning"> Error while fetching data. </h3>`);

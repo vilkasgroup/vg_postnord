@@ -178,7 +178,7 @@ class VgPostnordBookingService
         ];
 
         $return_address = json_decode(Configuration::get("VG_POSTNORD_RETURN_ADDRESS"), true);
-        $service_point  = json_decode($booking->getServicePointData(), true);
+        $service_point  = \Vg_postnord::decodeServicePointData($booking->getServicePointData());
 
         $shop_address = json_decode(Configuration::get("VG_POSTNORD_SHOP_ADDRESS"), true);
         $shop_address["shop_party_id"] = Configuration::get("VG_POSTNORD_PARTY_ID");
@@ -187,9 +187,13 @@ class VgPostnordBookingService
         // add service point data if they are enabled for the carrier
         if ($carrier_config["enable_pickup_point_selection"] === "1") {
             // technically these can be empty if changing carriers from one without service points to one with them
-            if (empty($service_point) || empty($booking->getServicepointid())) {
+            if (empty($booking->getServicepointid())) {
                 $msg = $this->translator->trans("Service point ID or data missing from booking.", [], "Modules.Vgpostnord.Service");
                 throw new Exception($msg);
+            }
+            // no details if PostNord couldn't be reached when the order was placed
+            if (!$service_point) {
+                $service_point = $this->_fetchServicePoint($booking, $customer_country->iso_code);
             }
             $pickup_address = [
                 "servicePointId" => $booking->getServicepointid(),
@@ -291,6 +295,37 @@ class VgPostnordBookingService
         }
 
         return $booking;
+    }
+
+    /**
+     * Get the booking's service point details from PostNord and save them to the booking, and to its cart data if
+     * that has none, which the shopper's order page shows
+     *
+     * @throws Exception if PostNord returns an error
+     */
+    private function _fetchServicePoint(VgPostnordBooking $booking, string $countryCode): array
+    {
+        $service_point = $this->client->getServicePointById([
+            "countryCode" => $countryCode,
+            "ids"         => $booking->getServicepointid()
+        ]);
+        if (isset($service_point["error"])) {
+            $msg = $this->translator->trans("Could not get the service point's details from PostNord: %msg%", ["%msg%" => $service_point["error"]], "Modules.Vgpostnord.Service");
+            throw new Exception($msg);
+        }
+
+        $booking->setServicePointData(json_encode($service_point));
+        $cartData = $booking->getCartData();
+        if (
+            $cartData
+            && $cartData->getServicePointId() === $booking->getServicepointid()
+            && !\Vg_postnord::decodeServicePointData($cartData->getServicePointData())
+        ) {
+            $cartData->setServicePointData(json_encode($service_point));
+        }
+        $this->entityManager->flush();
+
+        return $service_point;
     }
 
     private function _generateDefaultParcelData(): string

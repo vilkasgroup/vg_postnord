@@ -133,8 +133,8 @@ class VgPostnordBookingType extends TranslatorAwareType
                     $data = $event->getData();
 
                     // get service_point_data
-                    if (!empty($data['service_point_data'])) {
-                        $servicePointData = json_decode($data['service_point_data'], true);
+                    $servicePointData = \Vg_postnord::decodeServicePointData($data['service_point_data'] ?? null);
+                    if ($servicePointData) {
                         // Show the current selected service point
                         $data['current_service_point'] = "{$servicePointData['name']}. {$servicePointData['visitingAddress']['streetName']} {$servicePointData['visitingAddress']['streetNumber']}, {$servicePointData['visitingAddress']['postalCode']} {$servicePointData['visitingAddress']['city']}";
                     }

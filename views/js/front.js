@@ -118,7 +118,7 @@ $(document).ready(function () {
         $resultsDiv.empty();
         $resultsDiv.addClass('vg_postnord_loading');
         for (let i = 0; i < 3; i++) {
-            let dummyPoint = renderPickupPoint(dummyPointData);
+            let dummyPoint = renderPickupPoint(dummyPointData, i, false);
             $resultsDiv.append(dummyPoint);
         }
 
@@ -216,8 +216,10 @@ $(document).ready(function () {
      *
      * The elements are built with jQuery and PostNord's data is set with .text() and .attr(), so it is never
      * parsed as HTML.
+     *
+     * The placeholders shown while searching are not selectable.
      */
-    function renderPickupPoint($servicePoint, $i) {
+    function renderPickupPoint($servicePoint, $i, selectable = true) {
         console.debug($servicePoint);
 
         const address = $servicePoint.visitingAddress;
@@ -229,10 +231,12 @@ $(document).ready(function () {
                 $('<h4 class="vg_postnord_pickup_name">').text($servicePoint.name),
                 $('<p class="vg_postnord_pickup_street">').text(joinParts(address.streetName, address.streetNumber)),
                 $('<p class="vg_postnord_pickup_zipcity">').text(joinParts(address.postalCode, address.city))
-            )
-            .on('click', function () {
+            );
+        if (selectable) {
+            $pickupPoint.on('click', function () {
                 VgPostnordStorePickupPoint(this, servicePointId);
             });
+        }
 
         if (($i + 1) % 3 === 0) {
             return [$pickupPoint, $('<div class="clearfix visible-xs-block">')];

@@ -57,7 +57,8 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
             $this->renderResponse($pickupPoints, 200);
         } elseif ($action === 'save') {
             $servicepointid = Tools::getValue('servicePointId');
-            if (!is_string($servicepointid) || $servicepointid === '') {
+            // "0" is the placeholder shown while searching
+            if (!is_string($servicepointid) || $servicepointid === '' || $servicepointid === '0') {
                 $this->renderResponse(['error' => 'invalid servicePointId'], 400);
             }
             try {
