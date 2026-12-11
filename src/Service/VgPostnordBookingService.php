@@ -308,23 +308,21 @@ class VgPostnordBookingService
     }
 
     /**
-     * Add tracking codes to OrderCarrier
+     * Set the order's tracking number to the first parcel code of the new booking, replacing any earlier one
      *
-     * Join with ", " and append to existing ones (if present)
+     * The field holds one code: PrestaShop puts it in the carrier's tracking URL, and it is 64 characters long.
+     * Every parcel's code stays in the booking and is listed on the order page.
      *
      * @throws PrestaShopException
      */
     private function addTrackingCodesToOrderCarrier(Order $order, array $tracking_codes)
     {
-        $orderCarrier = new OrderCarrier($order->getIdOrderCarrier());
-        $old_codes = $orderCarrier->tracking_number;
-        $tracking_codes = join(",", $tracking_codes);
-        $codes = !empty($old_codes) ? join(", ", [$old_codes, $tracking_codes]) : $tracking_codes;
-        if (strlen($codes) > 64) {
-            return; // I'm not sure how this should be dealt with
+        if (empty($tracking_codes)) {
+            return;
         }
 
-        $orderCarrier->tracking_number = $codes;
+        $orderCarrier = new OrderCarrier($order->getIdOrderCarrier());
+        $orderCarrier->tracking_number = (string) reset($tracking_codes);
         $orderCarrier->save();
     }
 }

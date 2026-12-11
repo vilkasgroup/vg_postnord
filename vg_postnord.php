@@ -1493,32 +1493,29 @@ class Vg_postnord extends CarrierModule
         } catch (Exception $e) {
             $this->logger->error('Error getting entity manager or repository', [
                 'exception' => $e,
-                'hook'      => 'displayAdminOrderMain',
+                'hook'      => 'actionGetExtraMailTemplateVars',
                 'id_order'  => $id_order
             ]);
 
             return;
         }
 
-        $bookings = $bookingRepository->findBy(['id_order' => $id_order], ['id' => 'DESC']);
-        if (!count($bookings)) {
-            return;
-        }
-        $lastBooking = $bookings[array_key_last($bookings)];
+        // most recently sent first, as that one's code is the order's tracking number. Sorted here, not in SQL:
+        // the booking being sent may not be saved yet. Unsent bookings have no tracking data.
+        $bookings = $bookingRepository->findBy(['id_order' => $id_order]);
+        usort($bookings, function (VgPostnordBooking $a, VgPostnordBooking $b) {
+            return [$b->isFinalized(), $b->getId()] <=> [$a->isFinalized(), $a->getId()];
+        });
+        foreach ($bookings as $booking) {
+            $trackingData = $booking->getTrackingData();
+            if (empty($trackingData)) {
+                continue;
+            }
 
-        // booking can have multiple codes, take the last one (arbitrary decision)
-        $trackingData = $lastBooking->getTrackingData();
-        if (!count($trackingData)) {
+            // the first parcel's code, the same one the order's tracking number gets
+            $params["extra_template_vars"]["{followup}"] = $trackingData[0]['url'];
             return;
         }
-        $lastTracking = $trackingData[array_key_last($trackingData)];
-        if (!array_key_exists('url', $lastTracking)) {
-            return;
-        }
-
-        // and set it to followup for the email
-        $url = $lastTracking['url'];
-        $params["extra_template_vars"]["{followup}"] = $url;
     }
 
     /**
