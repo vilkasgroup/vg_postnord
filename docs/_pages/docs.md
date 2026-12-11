@@ -56,6 +56,20 @@ In the next step we will configure these carriers to use postnord.
 
 TODO
 
+### Employee permissions
+
+Employees who aren't SuperAdmins need these permissions in `Advanced Parameters > Team > Permissions`:
+
+* On the module (`Modules` tab, PostNord): view. Without it the PostNord section and buttons on the order page and
+  the "Fetch label (PostNord)" bulk action aren't shown at all.
+* On the `Postnord Shipments` menu item:
+  * view: the shipment list and showing labels that have already been fetched
+  * add: creating bookings and fetching labels from PostNord
+  * edit: editing bookings
+
+When upgrading from 1.1.6 or older, the module gives view, add and edit on `Postnord Shipments` to every profile that
+had view permission on the module or on `Postnord Shipments`, so the employees who used the module can keep using it.
+
 ### Sender address
 
 TODO

@@ -1,26 +1,34 @@
+# _legacy_controller is the class name of the module's admin tab (see $this->tabs in vg_postnord.php).
+# The @AdminSecurity checks in VgPostnordBookingController read it to find the employee's permissions,
+# so every route needs it.
+
 admin_vg_postnord_create_booking:
   path: vg_postnord/create_booking
   methods: [GET, POST]
   defaults:
     _controller: 'Vilkas\Postnord\Controller\Admin\VgPostnordBookingController::createBookingAction'
+    _legacy_controller: VgPostnordBookingController
 
 admin_vg_postnord_fetch_label:
   path: vg_postnord/fetch_label
   methods: [GET, POST]
   defaults:
     _controller: 'Vilkas\Postnord\Controller\Admin\VgPostnordBookingController::sendBookingAction'
+    _legacy_controller: VgPostnordBookingController
 
 admin_vg_postnord_fetch_return_label:
   path: vg_postnord/fetch_return_label
   methods: [GET, POST]
   defaults:
     _controller: 'Vilkas\Postnord\Controller\Admin\VgPostnordBookingController::getReturnLabelAction'
+    _legacy_controller: VgPostnordBookingController
 
 admin_vg_postnord_fetch_both_label:
   path: vg_postnord/fetch_both_label
   methods: [GET, POST]
   defaults:
     _controller: 'Vilkas\Postnord\Controller\Admin\VgPostnordBookingController::getBothLabelAction'
+    _legacy_controller: VgPostnordBookingController
 
 admin_vg_postnord_list_action:
   path: vg_postnord/list_action
@@ -34,7 +42,7 @@ admin_vg_postnord_edit_action:
   methods: [GET, POST]
   defaults:
     _controller: 'Vilkas\Postnord\Controller\Admin\VgPostnordBookingController::editBookingAction'
-    _legacy_controller: "AdminVGPostnordBookingController"
+    _legacy_controller: VgPostnordBookingController
   requirements:
     bookingId: \d+
 
@@ -50,4 +58,4 @@ admin_vg_postnord_ajax_fetch_label_action:
   methods: [POST]
   defaults:
     _controller: 'Vilkas\Postnord\Controller\Admin\VgPostnordBookingController::ajaxFetchLabelAction'
-    _legacy_controller': VgPostnordBookingController
+    _legacy_controller: VgPostnordBookingController

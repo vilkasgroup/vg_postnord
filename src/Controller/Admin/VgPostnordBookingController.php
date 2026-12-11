@@ -49,7 +49,7 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
     }
 
     /**
-     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))", message="Access denied.")
+     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      *
      * @param VgPostnordBookingQueryFilter $filters)
      *
@@ -65,6 +65,9 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         ]);
     }
 
+    /**
+     * @AdminSecurity("is_granted('update', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
+     */
     public function editBookingAction(Request $request,  $bookingId): Response
     {
         $idBooking = (int) $bookingId;
@@ -103,7 +106,9 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
     }
 
     /**
-     * @AdminSecurity("is_granted(['create'], request.get('_legacy_controller'))", message="Access denied.")
+     * Service point search for the booking edit page, so it needs the same permission as that page.
+     *
+     * @AdminSecurity("is_granted('update', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      *
      * @param Request $request
      *
@@ -164,6 +169,8 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Create a new booking, and fetch label if specified (generate_label = true)
+     *
+     * @AdminSecurity("is_granted('create', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      */
     public function createBookingAction(Request $request): Response
     {
@@ -188,6 +195,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         if (!$generate_label) {
             $message = $this->trans("New booking created successfully", "Modules.Vgpostnord.Admin");
             $this->addFlash("success", $message);
+            // the edit page needs the update permission
+            if (!$this->isGranted('update', $request->get('_legacy_controller'))) {
+                return $this->redirectToRoute("admin_orders_view", ["orderId" => $id_order]);
+            }
             return $this->redirectToRoute("admin_vg_postnord_edit_action", ["bookingId" => $booking->getId()]);
         }
 
@@ -208,6 +219,11 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Fetch label for an existing (local) booking
+     *
+     * Showing a label that has already been fetched needs the read permission. Sending the booking to PostNord
+     * needs the same permission as creating one.
+     *
+     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      */
     public function sendBookingAction(Request $request): Response
     {
@@ -220,6 +236,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         // already fetched, just show the label
         if ($booking->isFinalized() && $booking->getLabelData() !== null) {
             return $this->_getPDFLabelResponse($booking);
+        }
+
+        if (!$this->_canCreate($request)) {
+            return $this->redirectToRoute("admin_orders_view", ["orderId" => $booking->getIdOrder()]);
         }
 
         $bookingService = $this->get("vilkas.postnord.service.vgpostnordbookingservice");
@@ -241,6 +261,11 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Fetch return label for an existing (local) booking
+     *
+     * Showing a return label that has already been fetched needs the read permission. Requesting one from PostNord
+     * needs create.
+     *
+     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      */
     public function getReturnLabelAction(Request $request): Response
     {
@@ -253,6 +278,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         // already fetched, just show the label
         if ($booking->isFinalized() && $booking->getReturnLabelData() !== null) {
             return $this->_getPDFLabelResponse($booking, true);
+        }
+
+        if (!$this->_canCreate($request)) {
+            return $this->redirectToRoute("admin_orders_view", ["orderId" => $booking->getIdOrder()]);
         }
 
         $bookingService = $this->get("vilkas.postnord.service.vgpostnordbookingservice");
@@ -270,6 +299,8 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Merge and show both labels
+     *
+     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      */
     public function getBothLabelAction(Request $request): Response
     {
@@ -284,6 +315,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
 
     /**
      * Combined ajax endpoint action function (so we only have to pass one route to the bulk action button)
+     *
+     * Both actions need the create permission, because fetching labels creates bookings.
+     *
+     * @AdminSecurity("is_granted('create', request.get('_legacy_controller'))", message="Access denied.", redirectRoute="admin_orders_index")
      *
      * @param Request $request
      *
@@ -592,5 +627,20 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         }
 
         return $booking;
+    }
+
+    /**
+     * Showing a stored label only needs the read permission, but asking PostNord for a new one needs create.
+     * Adds the same flash message as a denied @AdminSecurity check.
+     */
+    private function _canCreate(Request $request): bool
+    {
+        if ($this->isGranted('create', $request->get('_legacy_controller'))) {
+            return true;
+        }
+
+        $this->addFlash("error", $this->trans("Access denied.", "Admin.Notifications.Error"));
+
+        return false;
     }
 }
