@@ -13,6 +13,20 @@ NEXT VERSION
   last 3 months are kept. The old postnord.log and postnord-client.log are no longer written to
   and can contain API keys and customer details: delete them
 * Escape PostNord data and error messages in the pickup point selectors
+* Security: the order confirmation page no longer shows the pickup point of another
+  customer's order when id_order is changed in the confirmation link
+* Security: check the employee's "Postnord Shipments" permissions on all admin actions:
+  view (read) for the shipment list and showing labels that have already been fetched,
+  add (create) for creating bookings and fetching labels from PostNord, edit (update) for
+  editing bookings. Previously only the shipment list was checked. A denied request shows
+  an "Access denied." message on the order's page or, when the order isn't known, on the
+  orders page
+* Upgrading gives view, add and edit on the "Postnord Shipments" tab to the profiles that
+  could already use the module: those with view permission on the module (they see its
+  buttons on the order page) or on the tab. Check them in Advanced Parameters > Team >
+  Permissions after upgrading. Other profiles get no permissions
+* Fix the service point search on the booking edit page being denied to all employees on
+  PrestaShop 9
 
 20261001 v1.1.6
 ========

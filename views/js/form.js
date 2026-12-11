@@ -53,8 +53,9 @@ $(document).ready(function () {
         }).fail(function (jqXHR, textStatus) {
             console.error(jqXHR);
 
+            // {error: "..."} from the module, {status: false, message: "..."} from PrestaShop's permission check
             const error = jqXHR.responseJSON
-            const message = (error && error.error) || jqXHR.statusText
+            const message = (error && (error.error || error.message)) || jqXHR.statusText
             $tableBody.empty().append($('<h3 class="alert alert-warning">').text(message));
         }).always(function () {
             $button.prop('disabled', false);
