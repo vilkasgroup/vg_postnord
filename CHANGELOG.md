@@ -20,6 +20,10 @@ NEXT VERSION
   add (create) for creating bookings and fetching labels from PostNord, edit (update) for
   editing bookings. Previously only the shipment list was checked. A denied request now
   goes to the orders page with an "Access denied." message
+* Upgrading gives view, add and edit on the "Postnord Shipments" tab to the profiles that
+  could already use the module: those with view permission on the module (they see its
+  buttons on the order page) or on the tab. Check them in Advanced Parameters > Team >
+  Permissions after upgrading. Other profiles get no permissions
 * Fix the service point search on the booking edit page being denied to all employees on
   PrestaShop 9
 
