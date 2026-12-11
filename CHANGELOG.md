@@ -38,13 +38,16 @@ NEXT VERSION
   instead of a server error
 * If PostNord accepts a booking but its response can't be used (no labels, or a parcel
   marked as failed), the booking keeps PostNord's booking id and can't be sent again, so a
-  retry no longer creates another shipment. The error says to check the shipment with PostNord
+  retry no longer creates another shipment. The error says to check the shipment with PostNord.
+  The order page shows such a booking as "Received by PostNord, label missing", without the
+  edit and fetch links
 * Two employees fetching a label for the same order at the same moment no longer create two
   shipments: the second gets an error
 * The "Fetch label (PostNord)" bulk action no longer creates another shipment for an order
-  that already has a label: it uses that label. Otherwise it sends the order's newest unsent
-  booking, and creates a new booking only if there is none
+  that already has a label: it uses that label. Otherwise it sends the order's newest booking
+  without a label, and creates a new booking only if there is none
 * A return label response without a PDF gives an error instead of saving an empty label
+* The booking's send time on the order page showed the month in place of the seconds
 
 20261001 v1.1.6
 ========

@@ -35,6 +35,9 @@ class VgPostnordBookingService
     /** @var PostnordClient */
     private $client;
 
+    /** @var array<int, true> orders whose label lock this request holds */
+    private $heldLocks = [];
+
     public function __construct(EntityManagerInterface $entityManager, TranslatorInterface $translator, LegacyContext $context)
     {
         $this->entityManager = $entityManager;
@@ -119,10 +122,45 @@ class VgPostnordBookingService
     }
 
     /**
-     * Send the booking to PostNord and save its label, unless that has already been done
+     * Run $callback while holding the order's label lock, so that only one request at a time picks, creates or
+     * sends a booking for the order. Another request holding it, such as a second employee's, makes this fail at
+     * once instead of waiting and then creating another shipment.
      *
-     * Only one label fetch runs at a time per order: a second one, such as from a double-click, fails at once
-     * instead of creating another shipment.
+     * Requests of one browser session already run one at a time, because of PrestaShop's session lock.
+     *
+     * @return mixed what $callback returns
+     *
+     * @throws Exception if the lock is held by another request
+     */
+    public function withOrderLock(int $id_order, callable $callback)
+    {
+        if (isset($this->heldLocks[$id_order])) {
+            return $callback();
+        }
+
+        $db = Db::getInstance();
+        $lock = $db->escape("vg_postnord_" . md5(_DB_NAME_ . _DB_PREFIX_) . "_order_" . $id_order);
+        // not from PrestaShop's SQL cache
+        if (!$db->getValue("SELECT GET_LOCK('" . $lock . "', 0)", false)) {
+            $msg = $this->translator->trans("A label is already being fetched for this order. Wait a moment, then reload the order page.", [], "Modules.Vgpostnord.Service");
+            throw new Exception($msg);
+        }
+
+        $this->heldLocks[$id_order] = true;
+        try {
+            return $callback();
+        } finally {
+            unset($this->heldLocks[$id_order]);
+            try {
+                $db->getValue("SELECT RELEASE_LOCK('" . $lock . "')", false);
+            } catch (\Throwable $e) {
+                // MySQL releases it when the connection closes; keep the exception that may be on its way out
+            }
+        }
+    }
+
+    /**
+     * Send the booking to PostNord and save its label, unless that has already been done
      *
      * @throws Exception
      * @throws PrestaShopException
@@ -130,16 +168,10 @@ class VgPostnordBookingService
      */
     public function sendBookingAndGenerateLabel(VgPostnordBooking $booking): VgPostnordBooking
     {
-        $lock = Db::getInstance()->escape("vg_postnord_" . md5(_DB_NAME_ . _DB_PREFIX_) . "_order_" . (int) $booking->getIdOrder());
-        if (!Db::getInstance()->getValue("SELECT GET_LOCK('" . $lock . "', 0)")) {
-            $msg = $this->translator->trans("A label is already being fetched for this order. Wait a moment, then reload the order page.", [], "Modules.Vgpostnord.Service");
-            throw new Exception($msg);
-        }
-
-        try {
+        return $this->withOrderLock((int) $booking->getIdOrder(), function () use ($booking) {
             // another request may have sent the booking after this one loaded it
             $this->entityManager->refresh($booking);
-            if ($booking->isFinalized() && $booking->getLabelData() !== null) {
+            if ($booking->isFinalized() && $booking->hasLabel()) {
                 return $booking;
             }
             if ($booking->getIdBookingExternal()) {
@@ -148,9 +180,7 @@ class VgPostnordBookingService
             }
 
             return $this->_sendBooking($booking);
-        } finally {
-            Db::getInstance()->getValue("SELECT RELEASE_LOCK('" . $lock . "')");
-        }
+        });
     }
 
     /**

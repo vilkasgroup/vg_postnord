@@ -183,6 +183,31 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         $generate_label = $request->get("generate_label");
 
         $bookingService = $this->get("vilkas.postnord.service.vgpostnordbookingservice");
+
+        if ($generate_label) {
+            try {
+                // under the lock, so that a request that can't send leaves no unsent booking behind
+                $booking = $bookingService->withOrderLock((int) $id_order, function () use ($bookingService, $id_order) {
+                    try {
+                        $booking = $bookingService->createBlankBooking((int) $id_order);
+                    } catch (Exception $e) {
+                        throw new Exception($this->trans("Could not create booking: %e%", "Modules.Vgpostnord.Admin", ["%e%" => $e->getMessage()]), 0, $e);
+                    }
+                    return $bookingService->sendBookingAndGenerateLabel($booking);
+                });
+            } catch (\Throwable $e) {
+                $this->addFlash("error", $e->getMessage());
+                $this->logger->error("Error fetching label", ["exception" => $e]);
+                return $this->redirectToRoute("admin_orders_view", ["orderId" => $id_order]);
+            }
+
+            if (Configuration::get('VG_POSTNORD_FETCH_BOTH')) {
+                return $this->_getPDFBothLabelsResponse($booking);
+            }
+
+            return $this->_getPDFLabelResponse($booking);
+        }
+
         try {
             $booking = $bookingService->createBlankBooking((int) $id_order);
         } catch (Exception $e) {
@@ -192,29 +217,13 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
             return $this->redirectToRoute("admin_orders_view", ["orderId" => $id_order]);
         }
 
-        if (!$generate_label) {
-            $message = $this->trans("New booking created successfully", "Modules.Vgpostnord.Admin");
-            $this->addFlash("success", $message);
-            // the edit page needs the update permission
-            if (!$this->isGranted('update', $request->get('_legacy_controller'))) {
-                return $this->redirectToRoute("admin_orders_view", ["orderId" => $id_order]);
-            }
-            return $this->redirectToRoute("admin_vg_postnord_edit_action", ["bookingId" => $booking->getId()]);
-        }
-
-        try {
-            $booking = $bookingService->sendBookingAndGenerateLabel($booking);
-        } catch (\Throwable $e) {
-            $this->addFlash("error", $e->getMessage());
-            $this->logger->error("Error fetching label", ["exception" => $e]);
+        $message = $this->trans("New booking created successfully", "Modules.Vgpostnord.Admin");
+        $this->addFlash("success", $message);
+        // the edit page needs the update permission
+        if (!$this->isGranted('update', $request->get('_legacy_controller'))) {
             return $this->redirectToRoute("admin_orders_view", ["orderId" => $id_order]);
         }
-
-        if (Configuration::get('VG_POSTNORD_FETCH_BOTH')) {
-            return $this->_getPDFBothLabelsResponse($booking);
-        }
-
-        return $this->_getPDFLabelResponse($booking);
+        return $this->redirectToRoute("admin_vg_postnord_edit_action", ["bookingId" => $booking->getId()]);
     }
 
     /**
@@ -234,7 +243,7 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         }
 
         // already fetched, just show the label
-        if ($booking->isFinalized() && $booking->getLabelData() !== null) {
+        if ($booking->isFinalized() && $booking->hasLabel()) {
             return $this->_getPDFLabelResponse($booking);
         }
 
@@ -361,31 +370,30 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         }
 
         $bookingService = $this->get("vilkas.postnord.service.vgpostnordbookingservice");
-
-        // newest first. A booking PostNord received without a saved label is sent again only to get its error.
-        $sent = $received = $unsent = null;
-        foreach ($this->get("vilkas.postnord.repository.vgpostnordbooking")->findBy(["id_order" => $id_order], ["id" => "DESC"]) as $existing) {
-            if ($existing->isFinalized() && $existing->getLabelData() !== null) {
-                if (!$sent || $existing->isFinalized() > $sent->isFinalized()) {
-                    $sent = $existing;
-                }
-            } elseif ($existing->getIdBookingExternal()) {
-                $received = $received ?? $existing;
-            } else {
-                $unsent = $unsent ?? $existing;
-            }
-        }
-        if ($sent) {
-            return $this->json([
-                "success"    => "Order " . $id_order . " already has a label",
-                "id_order"   => $id_order,
-                "id_booking" => $sent->getId()
-            ]);
-        }
+        $bookingRepository = $this->get("vilkas.postnord.repository.vgpostnordbooking");
 
         try {
-            $booking = $received ?? $unsent ?? $bookingService->createBlankBooking($id_order);
-            $booking = $bookingService->sendBookingAndGenerateLabel($booking);
+            // under the lock, so that another request can't pick or create a booking at the same time
+            [$booking, $had_label] = $bookingService->withOrderLock($id_order, function () use ($id_order, $bookingService, $bookingRepository) {
+                $sent = $pending = null;
+                foreach ($bookingRepository->findBy(["id_order" => $id_order], ["id" => "DESC"]) as $existing) {
+                    if ($existing->isFinalized() && $existing->hasLabel()) {
+                        if (!$sent || $existing->isFinalized() > $sent->isFinalized()) {
+                            $sent = $existing;
+                        }
+                    } elseif (!$pending) {
+                        // the newest booking without a label. If PostNord already received it, sending fails with
+                        // an error that says to create a new booking, and a newer one is picked next time.
+                        $pending = $existing;
+                    }
+                }
+                if ($sent) {
+                    return [$sent, true];
+                }
+
+                $booking = $pending ?? $bookingService->createBlankBooking($id_order);
+                return [$bookingService->sendBookingAndGenerateLabel($booking), false];
+            });
         } catch (\Throwable $e) {
             $this->logger->error("Error fetching label (ajax)", [
                 "exception" => $e,
@@ -397,8 +405,7 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
             );
         }
 
-        $label_data = json_decode($booking->getLabelData(), true);
-        if (empty($label_data)) {
+        if (!$booking->hasLabel()) {
             return $this->returnErrorJsonResponse(
                 ["error" => $this->trans("No label data (order id %id_order%, booking id %id_booking%)", "Modules.Vgpostnord.Admin", ["%id_order%" => $id_order, "%id_booking%" => $booking->getId()])],
                 Response::HTTP_INTERNAL_SERVER_ERROR
@@ -406,7 +413,7 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         }
 
         return $this->json([
-            "success"    => "Created booking and fetched label for order " . $id_order,
+            "success"    => $had_label ? "Order " . $id_order . " already has a label" : "Created booking and fetched label for order " . $id_order,
             "id_order"   => $id_order,
             "id_booking" => $booking->getId()
         ]);
