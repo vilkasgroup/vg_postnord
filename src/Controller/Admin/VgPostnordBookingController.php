@@ -350,10 +350,7 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
     }
 
     /**
-     * Fetch the order's label (for ajax request)
-     *
-     * Never creates a second shipment for an order: if it already has a label, that one is used. Otherwise its
-     * newest unsent booking is sent, or a new one is created.
+     * Create a new booking and fetch label (for ajax request)
      *
      * @param Request $request
      *
@@ -370,29 +367,11 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         }
 
         $bookingService = $this->get("vilkas.postnord.service.vgpostnordbookingservice");
-        $bookingRepository = $this->get("vilkas.postnord.repository.vgpostnordbooking");
 
         try {
-            // under the lock, so that another request can't pick or create a booking at the same time
-            [$booking, $had_label] = $bookingService->withOrderLock($id_order, function () use ($id_order, $bookingService, $bookingRepository) {
-                $sent = $pending = null;
-                foreach ($bookingRepository->findBy(["id_order" => $id_order], ["id" => "DESC"]) as $existing) {
-                    if ($existing->isFinalized() && $existing->hasLabel()) {
-                        if (!$sent || $existing->isFinalized() > $sent->isFinalized()) {
-                            $sent = $existing;
-                        }
-                    } elseif (!$pending) {
-                        // the newest booking without a label. If PostNord already received it, sending fails with
-                        // an error that says to create a new booking, and a newer one is picked next time.
-                        $pending = $existing;
-                    }
-                }
-                if ($sent) {
-                    return [$sent, true];
-                }
-
-                $booking = $pending ?? $bookingService->createBlankBooking($id_order);
-                return [$bookingService->sendBookingAndGenerateLabel($booking), false];
+            // under the lock, so that a request that can't send leaves no unsent booking behind
+            $booking = $bookingService->withOrderLock($id_order, function () use ($id_order, $bookingService) {
+                return $bookingService->sendBookingAndGenerateLabel($bookingService->createBlankBooking($id_order));
             });
         } catch (\Throwable $e) {
             $this->logger->error("Error fetching label (ajax)", [
@@ -413,7 +392,7 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         }
 
         return $this->json([
-            "success"    => $had_label ? "Order " . $id_order . " already has a label" : "Created booking and fetched label for order " . $id_order,
+            "success"    => "Created booking and fetched label for order " . $id_order,
             "id_order"   => $id_order,
             "id_booking" => $booking->getId()
         ]);

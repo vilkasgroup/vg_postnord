@@ -43,9 +43,6 @@ NEXT VERSION
   edit and fetch links
 * Two employees fetching a label for the same order at the same moment no longer create two
   shipments: the second gets an error
-* The "Fetch label (PostNord)" bulk action no longer creates another shipment for an order
-  that already has a label: it uses that label. Otherwise it sends the order's newest booking
-  without a label, and creates a new booking only if there is none
 * A return label response without a PDF gives an error instead of saving an empty label
 * The booking's send time on the order page showed the month in place of the seconds
 
