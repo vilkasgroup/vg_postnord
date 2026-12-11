@@ -242,6 +242,14 @@ class VgPostnordBooking
     }
 
     /**
+     * Whether the booking has at least one shipping label PDF
+     */
+    public function hasLabel(): bool
+    {
+        return !empty(json_decode((string) $this->label_data, true));
+    }
+
+    /**
      * @param string $label_data
      *
      * @return $this
