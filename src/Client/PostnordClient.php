@@ -255,12 +255,10 @@ class PostnordClient
         // filter out 'Outdoor' lockers if 'M7' (Not to outdoor parcel locker) is selected
         if (in_array('M7', $service_codes)) {
             $service_points = &$response['servicePointInformationResponse']['servicePoints'];
-            $service_points = array_filter($service_points, function ($element) {
-                if ($element['type']['boxType'] === null) {
-                    return true;
-                }
-                return $element['type']['boxType']['located'] !== 'Outdoor';
-            });
+            // renumbered, so that it stays a list in JSON
+            $service_points = array_values(array_filter($service_points ?? [], function ($element) {
+                return ($element['type']['boxType']['located'] ?? null) !== 'Outdoor';
+            }));
         }
 
         return $response['servicePointInformationResponse'];
@@ -269,7 +267,10 @@ class PostnordClient
     /**
      * Get service point information by id
      *
-     * @throws Exception|ExceptionInterface
+     * Like the search, returns an error (see servicePointError()) instead of throwing, also when PostNord doesn't
+     * know the id
+     *
+     * @throws ExceptionInterface
      */
     public function getServicePointById(array $parameters): array
     {
@@ -287,11 +288,21 @@ class PostnordClient
             return $this->servicePointError($e);
         }
 
-        if (array_key_exists('servicePointInformationResponse', $response)) {
-            return $response['servicePointInformationResponse']['servicePoints'][0];
+        if (!array_key_exists('servicePointInformationResponse', $response)) {
+            $this->logger->error('servicePointInformationResponse missing from response', ['ids' => $parameters['ids'] ?? null]);
+
+            return ['error' => 'PostNord returned an error. Please try again later.', 'errorType' => self::ERROR_OTHER];
         }
 
-        throw new Exception('servicePointInformationResponse missing from response');
+        $servicePoint = $response['servicePointInformationResponse']['servicePoints'][0] ?? null;
+        if (empty($servicePoint)) {
+            return [
+                'error' => sprintf('PostNord has no service point with the id %s.', $parameters['ids'] ?? ''),
+                'errorType' => self::ERROR_FAULT,
+            ];
+        }
+
+        return $servicePoint;
     }
 
     /**

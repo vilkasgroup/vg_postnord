@@ -1141,10 +1141,10 @@ class Vg_postnord extends CarrierModule
         // get service point data from the latest booking or cart data
         $service_point_data = null;
         if (count($bookings)) {
-            $service_point_data = json_decode($bookings[0]->getServicePointData(), true);
+            $service_point_data = static::decodeServicePointData($bookings[0]->getServicePointData());
         } else {
             if ($cartData) {
-                $service_point_data = json_decode($cartData->getServicePointData(), true);
+                $service_point_data = static::decodeServicePointData($cartData->getServicePointData());
             }
         }
 
@@ -1356,7 +1356,8 @@ class Vg_postnord extends CarrierModule
                     'city'                  => $address->city,
                     'postalCode'            => $address->postcode,
                     'streetName'            => $address->address1,
-                    'numberOfServicePoints' => 1,
+                    // more than one, because the M7 filter can remove the nearest
+                    'numberOfServicePoints' => 10,
                     'typeId'                => $typeId
                 ];
 
@@ -1401,7 +1402,19 @@ class Vg_postnord extends CarrierModule
                     "ids" => $cartData->getServicePointId()
                 ];
                 $service_point = $client->getServicePointById($params);
-                $cartData->setServicePointData(json_encode($service_point));
+                if (isset($service_point['error'])) {
+                    // the id is kept; the data is fetched again when the booking is sent. Details saved earlier
+                    // can be for another point.
+                    $cartData->setServicePointData(null);
+                    $this->logger->error('Could not get service point data', [
+                        'hook'     => 'actionValidateOrder',
+                        'error'    => $service_point['error'],
+                        'id_order' => $order->id,
+                        'id_cart'  => $cart->id
+                    ]);
+                } else {
+                    $cartData->setServicePointData(json_encode($service_point));
+                }
             } catch (Throwable $e) {
                 $this->logger->error('Error getting service point data', [
                     'hook'      => 'actionValidateOrder',
@@ -1424,6 +1437,19 @@ class Vg_postnord extends CarrierModule
                 'id_order'  => $order->id,
             ]);
         }
+    }
+
+    /**
+     * Decode stored service point data, or null if there is none
+     *
+     * Older versions saved the lookup's error ({"error": ..., "errorType": ...}) when PostNord couldn't be reached
+     * as the order was placed; that counts as none.
+     */
+    public static function decodeServicePointData(?string $json): ?array
+    {
+        $data = json_decode((string) $json, true);
+
+        return is_array($data) && isset($data["name"]) && !isset($data["error"]) ? $data : null;
     }
 
     /**
@@ -1563,7 +1589,7 @@ class Vg_postnord extends CarrierModule
         if (!$cartData) {
             return;
         }
-        $service_point_data = json_decode($cartData->getServicePointData(), true);
+        $service_point_data = static::decodeServicePointData($cartData->getServicePointData());
         if (!$service_point_data) {
             return;
         }
@@ -1694,7 +1720,7 @@ class Vg_postnord extends CarrierModule
         if (!$cartData) {
             return "";
         }
-        $service_point_data = json_decode($cartData->getServicePointData(), true);
+        $service_point_data = static::decodeServicePointData($cartData->getServicePointData());
         if (!$service_point_data) {
             return "";
         }
@@ -1764,7 +1790,7 @@ class Vg_postnord extends CarrierModule
         if (!$cartData) {
             return "";
         }
-        $service_point_data = json_decode($cartData->getServicePointData(), true);
+        $service_point_data = static::decodeServicePointData($cartData->getServicePointData());
         if (!$service_point_data) {
             return "";
         }

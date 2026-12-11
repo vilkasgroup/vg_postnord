@@ -133,8 +133,8 @@ class VgPostnordBookingType extends TranslatorAwareType
                     $data = $event->getData();
 
                     // get service_point_data
-                    if (!empty($data['service_point_data'])) {
-                        $servicePointData = json_decode($data['service_point_data'], true);
+                    $servicePointData = \Vg_postnord::decodeServicePointData($data['service_point_data'] ?? null);
+                    if ($servicePointData) {
                         // Show the current selected service point
                         $data['current_service_point'] = "{$servicePointData['name']}. {$servicePointData['visitingAddress']['streetName']} {$servicePointData['visitingAddress']['streetNumber']}, {$servicePointData['visitingAddress']['postalCode']} {$servicePointData['visitingAddress']['city']}";
                     }
@@ -168,6 +168,13 @@ class VgPostnordBookingType extends TranslatorAwareType
                     //       (they probably shouldn't be changed if the widget can't be loaded)
                     $currentServicePoint = $data['servicepointid_value'];
                     $id_order = $data['id_order'];
+
+                    // no point chosen, e.g. after a search that found none: keep the current one
+                    if ($servicePoints === null) {
+                        $data['servicepointid'] = $currentServicePoint;
+                        $event->setData($data);
+                        return;
+                    }
 
                     // create new choices list
                     $choices = [];

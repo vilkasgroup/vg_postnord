@@ -121,7 +121,6 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
             Configuration::get('VG_POSTNORD_APIKEY')
         );
         $carrierSetting = json_decode(Configuration::get('VG_POSTNORD_CARRIER_SETTINGS'), true);
-        $service_codes = Vg_postnord::getCombinedServiceCodesForConfig($carrierSetting);
         $id_order = (int) $request->request->get('idOrder');
         $postalCode = $request->request->get('zipcode');
 
@@ -129,34 +128,35 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
         $carrier = new Carrier($order->id_carrier);
         $address = new Address($order->id_address_delivery);
         $countryIsoCode = Country::getIsoById($address->id_country);
+        $carrierConfig = $carrierSetting[$carrier->id_reference] ?? [];
+        $service_codes = Vg_postnord::getCombinedServiceCodesForConfig($carrierConfig);
 
         $params = [
             'countryCode' => $countryIsoCode,
             'agreementCountry' => $countryIsoCode,
             'postalCode' => $postalCode,
             'numberOfServicePoints' => 100, // TODO: this should probably be a setting?
-            'typeId' => $carrierSetting[$carrier->id_reference]['service_codes'] // "type of the service point" or service code, see module configuration page
+            'typeId' => $carrierConfig['service_codes'] ?? '' // "type of the service point" or service code, see module configuration page
         ];
 
         try {
             $response = $client->getServicePointsByAddress($params, $service_codes);
 
-            if (!empty($response['servicePoints'])) {
-                $servicePoints = $response['servicePoints'];
-                $servicePoints = array_reduce($servicePoints, function ($carry, $element) {
-                    $carry[] = [
-                        'servicePointId' => $element['servicePointId'],
-                        'servicePointDetail' => "{$element['name']}. {$element['visitingAddress']['streetName']} {$element['visitingAddress']['streetNumber']}, {$element['visitingAddress']['postalCode']} {$element['visitingAddress']['city']}"
-                    ];
-                    return $carry;
-                }, []);
-                return $this->json($servicePoints);
-            } else {
+            if (isset($response['error'])) {
                 return $this->returnErrorJsonResponse(
                     ['error' => $response['error']],
                     Response::HTTP_BAD_REQUEST
                 );
             }
+
+            // an empty list when nothing was found
+            $servicePoints = array_map(function ($element) {
+                return [
+                    'servicePointId' => $element['servicePointId'],
+                    'servicePointDetail' => "{$element['name']}. {$element['visitingAddress']['streetName']} {$element['visitingAddress']['streetNumber']}, {$element['visitingAddress']['postalCode']} {$element['visitingAddress']['city']}"
+                ];
+            }, $response['servicePoints'] ?? []);
+            return $this->json(array_values($servicePoints));
         } catch (Exception $e) {
             return $this->returnErrorJsonResponse(
                 ['error' => $e->getMessage()],
