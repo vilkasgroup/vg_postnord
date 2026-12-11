@@ -51,6 +51,28 @@ class PostnordClientServicePointTest extends TestCase
         $this->assertStringStartsWith('{"servicePoints":[', json_encode($result));
     }
 
+    public function testOutdoorFilterCopesWithMissingFields()
+    {
+        $client = $this->clientWithBody(['servicePointInformationResponse' => ['servicePoints' => [
+            ['servicePointId' => '1'],
+            ['servicePointId' => '2', 'type' => []],
+            self::point('3', 'Outdoor'),
+        ]]]);
+
+        $result = $client->getServicePointsByAddress(['postalCode' => '00100', 'countryCode' => 'FI'], ['M7']);
+
+        $this->assertSame(['1', '2'], array_column($result['servicePoints'], 'servicePointId'));
+    }
+
+    public function testOutdoorFilterCopesWithNoServicePoints()
+    {
+        $client = $this->clientWithBody(['servicePointInformationResponse' => []]);
+
+        $result = $client->getServicePointsByAddress(['postalCode' => '00100', 'countryCode' => 'FI'], ['M7']);
+
+        $this->assertSame([], $result['servicePoints']);
+    }
+
     public function testServicePointByIdIsReturned()
     {
         $client = $this->clientWithBody(['servicePointInformationResponse' => ['servicePoints' => [

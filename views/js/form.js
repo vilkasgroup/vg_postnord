@@ -38,14 +38,18 @@ $(document).ready(function () {
                     servicePoint = JSON.parse(resp)
                 }
 
-                if (Array.isArray(servicePoint)) {
+                if (Array.isArray(servicePoint) && servicePoint.length === 0) {
+                    // keep the rows, so that the current point stays chosen
+                    $tableBody.find('.vg-postnord-no-results').remove();
+                    const message = $('#vg_postnord_edit_booking').data('no-results') || 'No pickup points found.';
+                    $tableBody.append($('<tr class="vg-postnord-no-results">').append(
+                        $('<td colspan="2">').append($('<div class="alert alert-warning">').text(message))
+                    ));
+                } else if (Array.isArray(servicePoint)) {
                     $tableBody.empty();
                     servicePoint.forEach((element, i) => {
                         $tableBody.append(renderPickupPoint(element, i, servicePointValue))
                     });
-                    if (servicePoint.length === 0) {
-                        $tableBody.append($('<h3 class="alert alert-warning">').text('No pickup points found.'));
-                    }
                 }
             } catch (error) {
                 $tableBody.html(`<h3 class="alert alert-warning"> Error while fetching data. </h3>`);

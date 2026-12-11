@@ -256,11 +256,8 @@ class PostnordClient
         if (in_array('M7', $service_codes)) {
             $service_points = &$response['servicePointInformationResponse']['servicePoints'];
             // renumbered, so that it stays a list in JSON
-            $service_points = array_values(array_filter($service_points, function ($element) {
-                if ($element['type']['boxType'] === null) {
-                    return true;
-                }
-                return $element['type']['boxType']['located'] !== 'Outdoor';
+            $service_points = array_values(array_filter($service_points ?? [], function ($element) {
+                return ($element['type']['boxType']['located'] ?? null) !== 'Outdoor';
             }));
         }
 

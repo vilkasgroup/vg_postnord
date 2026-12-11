@@ -1356,7 +1356,8 @@ class Vg_postnord extends CarrierModule
                     'city'                  => $address->city,
                     'postalCode'            => $address->postcode,
                     'streetName'            => $address->address1,
-                    'numberOfServicePoints' => 1,
+                    // more than one, because the M7 filter can remove the nearest
+                    'numberOfServicePoints' => 10,
                     'typeId'                => $typeId
                 ];
 
@@ -1402,7 +1403,9 @@ class Vg_postnord extends CarrierModule
                 ];
                 $service_point = $client->getServicePointById($params);
                 if (isset($service_point['error'])) {
-                    // the id is kept; the data is fetched again when the booking is sent
+                    // the id is kept; the data is fetched again when the booking is sent. Details saved earlier
+                    // can be for another point.
+                    $cartData->setServicePointData(null);
                     $this->logger->error('Could not get service point data', [
                         'hook'     => 'actionValidateOrder',
                         'error'    => $service_point['error'],

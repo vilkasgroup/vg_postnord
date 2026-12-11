@@ -169,6 +169,13 @@ class VgPostnordBookingType extends TranslatorAwareType
                     $currentServicePoint = $data['servicepointid_value'];
                     $id_order = $data['id_order'];
 
+                    // no point chosen, e.g. after a search that found none: keep the current one
+                    if ($servicePoints === null) {
+                        $data['servicepointid'] = $currentServicePoint;
+                        $event->setData($data);
+                        return;
+                    }
+
                     // create new choices list
                     $choices = [];
 

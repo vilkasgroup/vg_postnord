@@ -68,6 +68,8 @@ class VgPostnordMaterialChoiceTableType extends AbstractType
         } else {
             $view->vars['isCheckSelectAll'] = false;
         }
+        // PrestaShop 9's material_choice_table template reads this
+        $view->vars['displayTotalItems'] = false;
     }
 
     /**

@@ -191,8 +191,8 @@ class VgPostnordBookingService
                 $msg = $this->translator->trans("Service point ID or data missing from booking.", [], "Modules.Vgpostnord.Service");
                 throw new Exception($msg);
             }
-            // no details if PostNord couldn't be reached when the order was placed
-            if (!$service_point) {
+            // no details if PostNord couldn't be reached when the order was placed; details of another point are stale
+            if (!$service_point || (string) ($service_point["servicePointId"] ?? "") !== (string) $booking->getServicepointid()) {
                 $service_point = $this->_fetchServicePoint($booking, $customer_country->iso_code);
             }
             $pickup_address = [
