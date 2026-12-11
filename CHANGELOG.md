@@ -13,6 +13,12 @@ NEXT VERSION
   last 3 months are kept. The old postnord.log and postnord-client.log are no longer written to
   and can contain API keys and customer details: delete them
 * Escape PostNord data and error messages in the pickup point selectors
+* Fix a fetched label not always being saved to the booking when "Fetch both labels" is off:
+  if the order was already in a shipped state, the booking stayed unsent and fetching its
+  label again created another shipment at PostNord
+* Fix the return label's filename (it was just "return")
+* Opening the edit page of a booking that doesn't exist shows an error on the bookings list
+  instead of a server error
 
 20261001 v1.1.6
 ========

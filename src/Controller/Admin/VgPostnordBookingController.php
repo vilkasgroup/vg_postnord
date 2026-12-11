@@ -68,8 +68,10 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
     public function editBookingAction(Request $request,  $bookingId): Response
     {
         $idBooking = (int) $bookingId;
-        $repository = $this->get('vilkas.postnord.repository.vgpostnordbooking');
-        $booking = $repository->findOneById($idBooking);
+        $booking = $this->_getBooking($idBooking);
+        if (!$booking) {
+            return $this->redirectToRoute('admin_vg_postnord_list_action');
+        }
         $id_order = $booking->getIdOrder();
 
         $bookingFormBuilder = $this->get('vilkas.postnord.form.identifiable_object.builder.vg_postnord_booking_form_builder');
@@ -443,7 +445,7 @@ class VgPostnordBookingController extends FrameworkBundleAdminController
      */
     private function _getFileName(VgPostnordBooking $booking, $return = false): string
     {
-        return $return ? "return" : "shipping"  . "_label_" . $booking->getIdOrder() . "_" . $booking->getId() . ".pdf";
+        return ($return ? "return" : "shipping") . "_label_" . $booking->getIdOrder() . "_" . $booking->getId() . ".pdf";
     }
 
     /**

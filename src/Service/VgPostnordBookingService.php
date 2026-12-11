@@ -249,6 +249,8 @@ class VgPostnordBookingService
             ->setLabelData(json_encode($label_data))
             ->setFinalized(new \DateTime())
         ;
+        // save now: PostNord has created the shipment, and nothing later in this request is sure to flush
+        $this->entityManager->flush();
 
         $this->addTrackingCodesToOrderCarrier($order, $label_ids);
         $order->setCurrentState(Configuration::get("PS_OS_SHIPPING"), $this->context->getContext()->employee->id);
