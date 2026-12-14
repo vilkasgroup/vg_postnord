@@ -27,6 +27,15 @@ NEXT VERSION
   Permissions after upgrading. Other profiles get no permissions
 * Fix the service point search on the booking edit page being denied to all employees on
   PrestaShop 9
+* Fix a fetched label not always being saved to the booking when "Fetch both labels" is off:
+  if the order was already in a shipped state, the booking stayed unsent and fetching its
+  label again created another shipment at PostNord
+* If adding the tracking number, changing the order status or fetching the return label fails
+  after PostNord has created the shipment, the error says that the shipment and its label were
+  saved, so the remaining step can be done by hand
+* Fix the return label's filename (it was just "return")
+* Opening the edit page of a booking that doesn't exist shows an error on the bookings list
+  instead of a server error
 
 20261001 v1.1.6
 ========
