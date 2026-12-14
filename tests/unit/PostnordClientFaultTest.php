@@ -17,13 +17,18 @@ class PostnordClientFaultTest extends TestCase
 {
     private function searchWithFaults(array $faults): array
     {
+        return $this->searchWithCompositeFault(['faults' => $faults]);
+    }
+
+    private function searchWithCompositeFault(array $compositeFault): array
+    {
         $client = new class('api.example.com', 'key') extends PostnordClient {
             public function setHttpClient(HttpClientInterface $httpClient): void
             {
                 $this->httpClient = $httpClient;
             }
         };
-        $body = json_encode(['servicePointInformationResponse' => ['compositeFault' => ['faults' => $faults]]]);
+        $body = json_encode(['servicePointInformationResponse' => ['compositeFault' => $compositeFault]]);
         $client->setHttpClient(new MockHttpClient(new MockResponse($body, ['http_code' => 400])));
 
         return $client->getServicePointsByAddress(['postalCode' => '00000', 'countryCode' => 'FI']);
@@ -44,6 +49,25 @@ class PostnordClientFaultTest extends TestCase
         $result = $this->searchWithFaults([['faultCode' => 'api-400', 'explanationText' => " Postalcode Not Found\n"]]);
 
         $this->assertSame(PostnordClient::ERROR_POSTAL_CODE_NOT_FOUND, $result['errorType']);
+    }
+
+    /**
+     * @dataProvider malformedCompositeFaults
+     */
+    public function testMalformedFaultIsStillAnError(array $compositeFault)
+    {
+        $result = $this->searchWithCompositeFault($compositeFault);
+
+        $this->assertSame(['error' => '', 'errorType' => PostnordClient::ERROR_FAULT], $result);
+    }
+
+    public static function malformedCompositeFaults(): array
+    {
+        return [
+            'no faults' => [[]],
+            'faults is null' => [['faults' => null]],
+            'fault without text' => [['faults' => [['faultCode' => 'API-400']]]],
+        ];
     }
 
     /**

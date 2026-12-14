@@ -14,6 +14,10 @@
         <source>Could not fetch pickup points. Please try again later.</source>
         <target>Det gick inte att hämta utlämningsställen. Försök igen senare.</target>
       </trans-unit>
+      <trans-unit id="f0ee55b2dc4398c14edcb97f9d35fed5">
+        <source>No pickup points found.</source>
+        <target>Inga utlämningsställen hittades.</target>
+      </trans-unit>
       <trans-unit id="f8aeecd453af0116ae6d40163947e9c6">
         <source>No pickup points found. Check the postal code.</source>
         <target>Inga utlämningsställen hittades. Kontrollera postnumret.</target>

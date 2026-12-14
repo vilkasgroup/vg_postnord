@@ -1,5 +1,19 @@
 $(document).ready(function () {
 
+    // for a picker template without the translated messages, e.g. one overridden in a theme
+    const fallbackMessages = {
+        'searching': 'Searching…',
+        'search-failed': 'Could not fetch pickup points. Please try again later.',
+        'save-failed': 'Could not save the pickup point. Please try again.',
+    };
+
+    /**
+     * A translated message from the picker's data-msg-* attributes
+     */
+    function message($container, name) {
+        return $container.attr('data-msg-' + name) || fallbackMessages[name];
+    }
+
     /**
      * Placeholder pickup point shown while searching, with the fields renderPickupPoint() uses
      *
@@ -7,7 +21,7 @@ $(document).ready(function () {
      */
     function placeholderPointData($container) {
         return {
-            "name": $container.attr('data-msg-searching'),
+            "name": message($container, 'searching'),
             "servicePointId": "0",
             "visitingAddress": {
                 "streetName": "\u00a0",
@@ -59,25 +73,24 @@ $(document).ready(function () {
                     $resultsDiv.append(renderPickupPoint(element, i))
                 );
 
-                // resize wrapper if needed (Hummingbird theme)
-                resizeCarrierExtraContentWrapper($resultsDiv);
-
                 // and now that we have results rendered, select the first one
                 $resultsDiv.find('.vg_postnord_pickupPoint').first().click();
                 $('button[name="confirmDeliveryOption"]').attr("disabled", false)
             } else if (resp.error) {
                 $resultsDiv.append($('<h3 class="alert alert-warning">').text(resp.error));
             } else {
-                $resultsDiv.append($('<h3 class="alert alert-warning">').text($container.attr('data-msg-search-failed')));
+                $resultsDiv.append($('<h3 class="alert alert-warning">').text(message($container, 'search-failed')));
                 console.error(resp);
             }
         }).fail(function (jqXHR) {
             console.error(jqXHR);
-            const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || $container.attr('data-msg-search-failed');
-            $resultsDiv.empty().append($('<h3 class="alert alert-warning">').text(message));
+            const errorMessage = (jqXHR.responseJSON && jqXHR.responseJSON.error) || message($container, 'search-failed');
+            $resultsDiv.empty().append($('<h3 class="alert alert-warning">').text(errorMessage));
         }).always(function () {
             $resultsDiv.removeClass('vg_postnord_loading');
             $button.prop('disabled', false);
+            // resize wrapper if needed (Hummingbird theme), for the points or the message
+            resizeCarrierExtraContentWrapper($resultsDiv);
         });
 
     });
@@ -220,12 +233,15 @@ $(document).ready(function () {
         }).fail(function (jqXHR) {
             console.error(jqXHR);
             $resultsDiv.find('.vg_postnord_pickupPoint').removeClass('selected');
-            const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || $container.attr('data-msg-save-failed');
-            $resultsDiv.before($('<div class="vg_postnord_save_error alert alert-warning">').text(message));
+            const errorMessage = (jqXHR.responseJSON && jqXHR.responseJSON.error) || message($container, 'save-failed');
+            $resultsDiv.before($('<div class="vg_postnord_save_error alert alert-warning">').text(errorMessage));
             resizeCarrierExtraContentWrapper($resultsDiv);
         }).always(function () {
             $container.removeClass('vg_postnord_loading');
             continueButton.prop('disabled', false);
         });
     }
+
+    // the name themes and checkout modules may call it by
+    window.VgPostnordStorePickupPoint = storePickupPoint;
 });

@@ -155,10 +155,11 @@ class PostnordClient
                 if (is_array($results) && array_key_exists('servicePointInformationResponse', $results)) {
                     $servicePointInformationResponse = $results['servicePointInformationResponse'];
                     if (array_key_exists('compositeFault', $servicePointInformationResponse)) {
-                        $compositeFaults = $servicePointInformationResponse['compositeFault']['faults'];
+                        $compositeFaults = $servicePointInformationResponse['compositeFault']['faults'] ?? [];
+                        $compositeFaults = is_array($compositeFaults) ? $compositeFaults : [];
                         $msg = '';
                         foreach ($compositeFaults as $compositeFault) {
-                            $msg .= $compositeFault['explanationText'];
+                            $msg .= $compositeFault['explanationText'] ?? '';
                         }
                         throw new PostnordApiFaultException($msg, $compositeFaults);
                     }

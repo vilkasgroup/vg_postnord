@@ -60,8 +60,9 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
                     'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
                 ];
             } elseif (!isset($pickupPoints['error']) && empty($pickupPoints['servicePoints'])) {
+                // the postal code is known, but no point suits the carrier (e.g. only outdoor lockers with M7)
                 $pickupPoints = [
-                    'error' => $this->trans('No pickup points found. Check the postal code.', [], 'Modules.Vgpostnord.Shop'),
+                    'error' => $this->trans('No pickup points found.', [], 'Modules.Vgpostnord.Shop'),
                 ];
             }
             $this->renderResponse($pickupPoints, 200);
