@@ -1,6 +1,6 @@
 {* the storefront escapes every variable (escape_html) *}
 <section id="vg-postnord-displayorderdetail-tracking" class="box">
-  <h3>{$tracking_header}</h3>
+  <h3>{$shipments_header}</h3>
   <table class="table table-striped table-bordered">
     <thead class="thead-default">
       <tr>

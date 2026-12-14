@@ -36,7 +36,9 @@ NEXT VERSION
   came from the order's oldest booking, and was missing if that booking had no label
 * The customer's order details (order history and guest tracking) list every sent shipment
   with each parcel's tracking code, linked to PostNord's tracking page. This includes
-  shipments sent to home delivery, not only to a pickup point
+  shipments sent to home delivery, and orders whose carrier was changed after sending
+* The pickup point in the customer's order details is a box next to the addresses in both
+  the classic and the hummingbird theme. Before, it could float onto the next box
 
 20261001 v1.1.6
 ========

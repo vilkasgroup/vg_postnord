@@ -1677,15 +1677,17 @@ class Vg_postnord extends CarrierModule
         if (!$Order) {
             return "";
         }
-        if (!static::isPostNordOrder($Order->id)) {
-            return "";
-        }
 
         try {
             /** @var EntityManager $entityManager */
             $entityManager = $this->get("doctrine.orm.entity_manager");
+            // the pickup point only while the order's carrier is PostNord's; sent shipments in any case
+            $cartData = static::isPostNordOrder((int) $Order->id)
+                ? $entityManager->getRepository(VgPostnordCartData::class)->findOneBy(["id_order" => $Order->id])
+                : null;
+            $shipments = $this->getOrderShipments((int) $Order->id, $entityManager);
         } catch (Exception $e) {
-            $this->logger->error("Error getting entity manager", [
+            $this->logger->error("Error reading the order's PostNord data", [
                 "exception" => $e,
                 "hook"      => "hookDisplayOrderDetail",
                 "id_order"  => $Order->id
@@ -1695,7 +1697,6 @@ class Vg_postnord extends CarrierModule
 
         $html = "";
 
-        $cartData = $entityManager->getRepository(VgPostnordCartData::class)->findOneBy(["id_order" => $Order->id]);
         $service_point_data = $cartData ? json_decode((string) $cartData->getServicePointData(), true) : null;
         if ($service_point_data) {
             $html .= $this->fetchOrderDetailTemplate("displayOrderDetail-service-point.tpl", [
@@ -1704,11 +1705,10 @@ class Vg_postnord extends CarrierModule
             ], (int) $Order->id);
         }
 
-        $shipments = $this->getOrderShipments((int) $Order->id, $entityManager);
         if ($shipments) {
             $html .= $this->fetchOrderDetailTemplate("displayOrderDetail-tracking.tpl", [
                 "shipments"       => $shipments,
-                "tracking_header" => $this->trans("Tracking", [], "Modules.Vgpostnord.Shop"),
+                "shipments_header" => $this->trans("Shipments", [], "Modules.Vgpostnord.Shop"),
                 "sent_header"     => $this->trans("Sent", [], "Modules.Vgpostnord.Shop"),
                 "codes_header"    => $this->trans("Tracking number", [], "Modules.Vgpostnord.Shop"),
             ], (int) $Order->id);
@@ -1756,12 +1756,15 @@ class Vg_postnord extends CarrierModule
 
     /**
      * Render one of the order detail templates, or an empty string if it fails
+     *
+     * The variables are assigned to the template only, not to the page's other templates.
      */
     private function fetchOrderDetailTemplate(string $template, array $vars, int $id_order): string
     {
         try {
-            $this->context->smarty->assign($vars);
-            return $this->context->smarty->fetch($this->local_path . "views/templates/hook/" . $template);
+            $tpl = $this->context->smarty->createTemplate($this->local_path . "views/templates/hook/" . $template, $this->context->smarty);
+            $tpl->assign($vars);
+            return $tpl->fetch();
         } catch (Exception $e) {
             $this->logger->error("Couldn't fetch Smarty template", [
                 "exception" => $e->getMessage(),
