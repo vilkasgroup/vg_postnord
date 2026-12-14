@@ -47,9 +47,15 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
                     'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
                 ], 500);
             }
-            // PostNord's own explanations (e.g. "Invalid postal code") are shown as is, other errors as a
-            // translated generic message (the client has logged the details)
-            if (isset($pickupPoints['error']) && ($pickupPoints['errorType'] ?? null) !== PostnordClient::ERROR_FAULT) {
+            // PostNord's explanations are only in English: an unknown postal code gets a translated message, other
+            // explanations are shown as is, and other errors as a translated generic message (the client has logged
+            // the details)
+            $errorType = $pickupPoints['errorType'] ?? null;
+            if (isset($pickupPoints['error']) && $errorType === PostnordClient::ERROR_POSTAL_CODE_NOT_FOUND) {
+                $pickupPoints = [
+                    'error' => $this->trans('No pickup points found. Check the postal code.', [], 'Modules.Vgpostnord.Shop'),
+                ];
+            } elseif (isset($pickupPoints['error']) && $errorType !== PostnordClient::ERROR_FAULT) {
                 $pickupPoints = [
                     'error' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
                 ];
@@ -63,7 +69,9 @@ class Vg_postnordCartPickupPointModuleFrontController extends ModuleFrontControl
             $servicepointid = Tools::getValue('servicePointId');
             // "0" is the placeholder shown while searching
             if (!is_string($servicepointid) || $servicepointid === '' || $servicepointid === '0') {
-                $this->renderResponse(['error' => 'invalid servicePointId'], 400);
+                $this->renderResponse([
+                    'error' => $this->trans('Could not save the pickup point. Please try again.', [], 'Modules.Vgpostnord.Shop'),
+                ], 400);
             }
             try {
                 $this->savePickupPoint($Cart, $servicepointid);

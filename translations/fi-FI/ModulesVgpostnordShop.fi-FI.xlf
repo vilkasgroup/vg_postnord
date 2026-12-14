@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="vg_postnord" source-language="en-US" target-language="fi-FI" datatype="plaintext">
+    <body>
+      <trans-unit id="13348442cc6a27032d2b4aa28b75a5d3">
+        <source>Search</source>
+        <target>Hae</target>
+      </trans-unit>
+      <trans-unit id="1f682bf76b60e5ababda381d4fe0685b">
+        <source>Searching…</source>
+        <target>Haetaan…</target>
+      </trans-unit>
+      <trans-unit id="46f59066c736dad733b712c4898170d3">
+        <source>Could not fetch pickup points. Please try again later.</source>
+        <target>Noutopisteiden haku epäonnistui. Yritä myöhemmin uudelleen.</target>
+      </trans-unit>
+      <trans-unit id="f8aeecd453af0116ae6d40163947e9c6">
+        <source>No pickup points found. Check the postal code.</source>
+        <target>Noutopisteitä ei löytynyt. Tarkista postinumero.</target>
+      </trans-unit>
+      <trans-unit id="f2e79a087a31f1adafe4252269877a2e">
+        <source>Could not save the pickup point. Please try again.</source>
+        <target>Noutopisteen tallennus epäonnistui. Yritä uudelleen.</target>
+      </trans-unit>
+      <trans-unit id="ee5c5839980b47f1893220655a3de0fb">
+        <source>Pickup point</source>
+        <target>Noutopiste</target>
+      </trans-unit>
+      <trans-unit id="31b833e6a4e38eed6057da83774ee5de">
+        <source>Shipments</source>
+        <target>Lähetykset</target>
+      </trans-unit>
+      <trans-unit id="7f8c0283f16925caed8e632086b81b9c">
+        <source>Sent</source>
+        <target>Lähetetty</target>
+      </trans-unit>
+      <trans-unit id="5068c162a60b5859f973f701333f45c5">
+        <source>Tracking number</source>
+        <target>Seurantakoodi</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

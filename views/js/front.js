@@ -1,108 +1,20 @@
 $(document).ready(function () {
 
     /**
-     * same format as from the api but minimal data
+     * Placeholder pickup point shown while searching, with the fields renderPickupPoint() uses
+     *
+     * The address lines are non-breaking spaces, so that the placeholder is as tall as a real point.
      */
-    const dummyPointData = {
-        "name": "Pickuplocation",
-        "servicePointId": "0",
-        "phoneNoToCashRegister": null,
-        "routingCode": "TUR",
-        "handlingOffice": null,
-        "locationDetail": null,
-        "routeDistance": 389,
-        "pickup": {
-            "cashOnDelivery": null,
-            "products": [
-                {
-                    "name": "Parcel",
-                    "timeSlots": {
-                        "availableForPickupStandard": [],
-                        "availableForPickupEarlyCollect": []
-                    }
-                }
-            ],
-            "heavyGoodsProducts": []
-        },
-        "visitingAddress": {
-            "countryCode": "FI",
-            "city": "CITY",
-            "streetName": "Street",
-            "streetNumber": "123",
-            "postalCode": "12345",
-            "additionalDescription": null
-        },
-        "deliveryAddress": {
-            "countryCode": "FI",
-            "city": "CITY",
-            "streetName": "Street",
-            "streetNumber": "123",
-            "postalCode": "12345",
-            "additionalDescription": null
-        },
-        "notificationArea": null,
-        "coordinates": [
-            {
-                "countryCode": "FI",
-                "northing": 61.500284,
-                "easting": 23.756063,
-                "srId": "EPSG:4326"
-            }
-        ],
-        "openingHours": {
-            "specialDates": [],
-            "postalServices": [
-                {
-                    "openTime": "07:00",
-                    "openDay": "Monday",
-                    "closeTime": "21:00",
-                    "closeDay": "Monday"
-                },
-                {
-                    "openTime": "07:00",
-                    "openDay": "Tuesday",
-                    "closeTime": "21:00",
-                    "closeDay": "Tuesday"
-                },
-                {
-                    "openTime": "07:00",
-                    "openDay": "Wednesday",
-                    "closeTime": "21:00",
-                    "closeDay": "Wednesday"
-                },
-                {
-                    "openTime": "07:00",
-                    "openDay": "Thursday",
-                    "closeTime": "21:00",
-                    "closeDay": "Thursday"
-                },
-                {
-                    "openTime": "07:00",
-                    "openDay": "Friday",
-                    "closeTime": "21:00",
-                    "closeDay": "Friday"
-                },
-                {
-                    "openTime": "08:00",
-                    "openDay": "Saturday",
-                    "closeTime": "21:00",
-                    "closeDay": "Saturday"
-                },
-                {
-                    "openTime": "11:00",
-                    "openDay": "Sunday",
-                    "closeTime": "21:00",
-                    "closeDay": "Sunday"
-                }
-            ]
-        },
-        "type": {
-            "groupTypeId": 1,
-            "groupTypeName": "Service agent",
-            "typeId": 38,
-            "typeName": "Hämtställe"
-        }
-    };
+    function placeholderPointData($container) {
+        return {
+            "name": $container.attr('data-msg-searching'),
+            "servicePointId": "0",
+            "visitingAddress": {
+                "streetName": "\u00a0",
+                "postalCode": "\u00a0",
+            },
+        };
+    }
 
     // dynamic selector for some other modules that show the basket differently
     $('body').on('click', '.vg_postnord_pickupselection_container button.vg_postnord_searchbutton', function (e) {
@@ -113,13 +25,13 @@ $(document).ready(function () {
         const $resultsDiv = $container.find('.vg_postnord_pickup_search_results');
         const actionurl = $container.data('searchurl');
 
-        // inject three dummy points to show searching status
+        // inject three placeholder points to show searching status
         $button.prop('disabled', true);
+        $container.find('.vg_postnord_save_error').remove();
         $resultsDiv.empty();
         $resultsDiv.addClass('vg_postnord_loading');
         for (let i = 0; i < 3; i++) {
-            let dummyPoint = renderPickupPoint(dummyPointData, i, false);
-            $resultsDiv.append(dummyPoint);
+            $resultsDiv.append(renderPickupPoint(placeholderPointData($container), i, false));
         }
 
         // build our data for the request
@@ -156,12 +68,12 @@ $(document).ready(function () {
             } else if (resp.error) {
                 $resultsDiv.append($('<h3 class="alert alert-warning">').text(resp.error));
             } else {
-                $resultsDiv.html('<h3 class="alert alert-warning">Unknown error, please try again later</h3>');
+                $resultsDiv.append($('<h3 class="alert alert-warning">').text($container.attr('data-msg-search-failed')));
                 console.error(resp);
             }
-        }).fail(function (jqXHR, textStatus) {
+        }).fail(function (jqXHR) {
             console.error(jqXHR);
-            const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || jqXHR.statusText;
+            const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || $container.attr('data-msg-search-failed');
             $resultsDiv.empty().append($('<h3 class="alert alert-warning">').text(message));
         }).always(function () {
             $resultsDiv.removeClass('vg_postnord_loading');
@@ -234,7 +146,7 @@ $(document).ready(function () {
             );
         if (selectable) {
             $pickupPoint.on('click', function () {
-                VgPostnordStorePickupPoint(this, servicePointId);
+                storePickupPoint(this, servicePointId);
             });
         }
 
@@ -256,9 +168,9 @@ $(document).ready(function () {
      * Adjusts the maximum height of the carrier extra content wrapper to fit the height of its inner content.
      *
      * Background: The Hummingbird theme uses Element.clientHeight to determine the height of the carrier extra
-     * content wrapper. However, since we show dummy service points before we get a response from the service points
-     * API, the max height is set to the height of the dummy data. Thus, we need to resize the wrapper to fit the
-     * actual content; otherwise most of the content will be hidden.
+     * content wrapper. However, since we show placeholder service points before we get a response from the service
+     * points API, the max height is set to the height of the placeholders. Thus, we need to resize the wrapper to fit
+     * the actual content; otherwise most of the content will be hidden.
      *
      * @param {jQuery} $searchResultsContainer - jQuery object for the search results container (i.e., the inner content).
      */
@@ -275,41 +187,45 @@ $(document).ready(function () {
 
       extraContentWrapper.css('max-height', innerContent[0].scrollHeight + 'px');
     }
-});
 
-/**
- * Store pickup point
- */
-function VgPostnordStorePickupPoint(elem, servicePointId) {
-    const $element = $(elem);
-    const $container = $element.parents('.vg_postnord_pickupselection_container');
-    const $resultsDiv = $container.find('.vg_postnord_pickup_search_results');
-    const actionurl = $container.data('searchurl');
+    /**
+     * Store the chosen pickup point in the cart
+     *
+     * If that fails, the server's message (or a generic one) is shown above the points.
+     */
+    function storePickupPoint(elem, servicePointId) {
+        const $element = $(elem);
+        const $container = $element.parents('.vg_postnord_pickupselection_container');
+        const $resultsDiv = $container.find('.vg_postnord_pickup_search_results');
+        const actionurl = $container.data('searchurl');
 
-    const continueButton = $('button[name="confirmDeliveryOption"]');
-    continueButton.prop('disabled', false);
-
-    // clear selected class
-    $resultsDiv.find('.vg_postnord_pickupPoint').removeClass('selected');
-    $container.addClass('vg_postnord_loading');
-
-    $.ajax({
-        type: "POST",
-        url: actionurl,
-        data: {
-            action: 'save',
-            servicePointId: servicePointId,
-        }
-    }).done(function (resp) {
-        // highlight our selected
-        $element.addClass('selected');
-    }).fail(function (jqXHR, textStatus) {
-        console.error(jqXHR);
-        $resultsDiv.find('.vg_postnord_pickupPoint').removeClass('selected');
-        alert("Failed saving pickup location: " + textStatus);
-    }).always(function () {
-        $container.removeClass('vg_postnord_loading');
+        const continueButton = $('button[name="confirmDeliveryOption"]');
         continueButton.prop('disabled', false);
-    });
 
-}
+        // clear selected class
+        $resultsDiv.find('.vg_postnord_pickupPoint').removeClass('selected');
+        $container.find('.vg_postnord_save_error').remove();
+        $container.addClass('vg_postnord_loading');
+
+        $.ajax({
+            type: "POST",
+            url: actionurl,
+            data: {
+                action: 'save',
+                servicePointId: servicePointId,
+            }
+        }).done(function () {
+            // highlight our selected
+            $element.addClass('selected');
+        }).fail(function (jqXHR) {
+            console.error(jqXHR);
+            $resultsDiv.find('.vg_postnord_pickupPoint').removeClass('selected');
+            const message = (jqXHR.responseJSON && jqXHR.responseJSON.error) || $container.attr('data-msg-save-failed');
+            $resultsDiv.before($('<div class="vg_postnord_save_error alert alert-warning">').text(message));
+            resizeCarrierExtraContentWrapper($resultsDiv);
+        }).always(function () {
+            $container.removeClass('vg_postnord_loading');
+            continueButton.prop('disabled', false);
+        });
+    }
+});

@@ -1,6 +1,9 @@
 <div class="vg_postnord_pickupselection_container block container-fluid"
     id="vg_postnord_carrier_pickup_selector_{$vg_postnord_carrier_id}"
-    data-searchurl="{$vg_postnord_search_pickuppoints_action}" data-carrierid="{$vg_postnord_carrier_id}">
+    data-searchurl="{$vg_postnord_search_pickuppoints_action}" data-carrierid="{$vg_postnord_carrier_id}"
+    data-msg-searching="{$vg_postnord_msg_searching}"
+    data-msg-search-failed="{$vg_postnord_msg_search_failed}"
+    data-msg-save-failed="{$vg_postnord_msg_save_failed}">
     <div class="vg_postnord_pickup_search_results row">
     </div>
     <div class="vg_postnord_pickup_search_container row form-group">
