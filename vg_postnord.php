@@ -1442,8 +1442,7 @@ class Vg_postnord extends CarrierModule
     /**
      * Decode stored service point data, or null if there is none
      *
-     * Older versions saved the lookup's error ({"error": ..., "errorType": ...}) when PostNord couldn't be reached
-     * as the order was placed; that counts as none.
+     * A stored lookup error ({"error": ..., "errorType": ...}) counts as none.
      */
     public static function decodeServicePointData(?string $json): ?array
     {
