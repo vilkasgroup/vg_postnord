@@ -27,13 +27,48 @@ NEXT VERSION
   Permissions after upgrading. Other profiles get no permissions
 * Fix the service point search on the booking edit page being denied to all employees on
   PrestaShop 9
+* Fix a fetched label not always being saved to the booking when "Fetch both labels" is off:
+  if the order was already in a shipped state, the booking stayed unsent and fetching its
+  label again created another shipment at PostNord
+* If adding the tracking number, changing the order status or fetching the return label fails
+  after PostNord has created the shipment, the error says that the shipment and its label were
+  saved, so the remaining step can be done by hand
+* Fix the return label's filename (it was just "return")
+* Opening the edit page of a booking that doesn't exist shows an error on the bookings list
+  instead of a server error
 * The order's tracking number is now the first parcel's code of the most recently sent
   booking. Before, codes were appended to it, and once they no longer fit in its 64 characters
   (a fourth parcel or shipment) the new codes were dropped, so a shipment with 4 or more
   parcels got no tracking number at all. All codes are still listed on the admin order page
-  and, as below, on the customer's order details
+  and on the customer's order details
 * The tracking link in the "shipped" email now links the order's tracking number. Before, it
   came from the order's oldest booking, and was missing if that booking had no label
+* If PostNord accepts a booking but its response can't be used (no labels, or a parcel
+  marked as failed), the booking keeps PostNord's booking id and can't be sent again, so a
+  retry no longer creates another shipment. The error says to check the shipment with PostNord.
+  The order page shows such a booking as "Received by PostNord, label missing", without the
+  edit and fetch links
+* Two employees fetching a label for the same order at the same moment no longer create two
+  shipments: the second gets an error
+* A return label response without a PDF gives an error instead of saving an empty label
+* The booking's send time on the order page showed the month in place of the seconds
+* Fix the pickup point list not loading at checkout for carriers with "Not to outdoor parcel
+  locker" (M7) when PostNord's results included an outdoor locker
+* The pickup point assigned automatically when an order arrives without one (e.g. from a
+  one-page checkout) is no longer left empty for M7 carriers when the nearest point is an
+  outdoor locker
+* The checkout says when no pickup points were found instead of showing an empty list
+* Fix the booking edit page failing to open on PrestaShop 9 when it shows the pickup point
+  picker
+* The booking edit page's pickup point search now also leaves out outdoor lockers for carriers
+  with M7. When nothing is found it says so, instead of showing "Bad Request", and the current
+  pickup point stays chosen
+* The placeholder pickup points shown while searching can no longer be chosen
+* If PostNord can't be reached when an order is placed, the pickup point's details are no
+  longer saved as the error. They are fetched again when the booking is sent, and orders saved
+  with the error by earlier versions are handled the same way. The details are also fetched
+  again if those saved are for a different pickup point than the booking's
+* An unknown pickup point id gives an error on the booking form instead of a server error
 * The customer's order details (order history and guest tracking) list every sent shipment
   with each parcel's tracking code, linked to PostNord's tracking page. This includes
   shipments sent to home delivery, and orders whose carrier was changed after sending
