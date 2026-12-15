@@ -532,7 +532,7 @@ class VgPostnordBooking
             }
             $data[] = [
                 "url"   => $url,
-                "label" => explode("id=", $url)[1]
+                "label" => explode("id=", $url, 2)[1] ?? $url
             ];
         }
 

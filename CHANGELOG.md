@@ -36,6 +36,13 @@ NEXT VERSION
 * Fix the return label's filename (it was just "return")
 * Opening the edit page of a booking that doesn't exist shows an error on the bookings list
   instead of a server error
+* The order's tracking number is now the first parcel's code of the most recently sent
+  booking. Before, codes were appended to it, and once they no longer fit in its 64 characters
+  (a fourth parcel or shipment) the new codes were dropped, so a shipment with 4 or more
+  parcels got no tracking number at all. All codes are still listed on the admin order page,
+  but shoppers now see only the latest shipment's first code
+* The tracking link in the "shipped" email now links the order's tracking number. Before, it
+  came from the order's oldest booking, and was missing if that booking had no label
 * If PostNord accepts a booking but its response can't be used (no labels, or a parcel
   marked as failed), the booking keeps PostNord's booking id and can't be sent again, so a
   retry no longer creates another shipment. The error says to check the shipment with PostNord.
