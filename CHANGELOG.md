@@ -52,6 +52,23 @@ NEXT VERSION
   shipments: the second gets an error
 * A return label response without a PDF gives an error instead of saving an empty label
 * The booking's send time on the order page showed the month in place of the seconds
+* Fix the pickup point list not loading at checkout for carriers with "Not to outdoor parcel
+  locker" (M7) when PostNord's results included an outdoor locker
+* The pickup point assigned automatically when an order arrives without one (e.g. from a
+  one-page checkout) is no longer left empty for M7 carriers when the nearest point is an
+  outdoor locker
+* The checkout says when no pickup points were found instead of showing an empty list
+* Fix the booking edit page failing to open on PrestaShop 9 when it shows the pickup point
+  picker
+* The booking edit page's pickup point search now also leaves out outdoor lockers for carriers
+  with M7. When nothing is found it says so, instead of showing "Bad Request", and the current
+  pickup point stays chosen
+* The placeholder pickup points shown while searching can no longer be chosen
+* If PostNord can't be reached when an order is placed, the pickup point's details are no
+  longer saved as the error. They are fetched again when the booking is sent, and orders saved
+  with the error by earlier versions are handled the same way. The details are also fetched
+  again if those saved are for a different pickup point than the booking's
+* An unknown pickup point id gives an error on the booking form instead of a server error
 
 20261001 v1.1.6
 ========
