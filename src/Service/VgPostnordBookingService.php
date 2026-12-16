@@ -248,10 +248,10 @@ class VgPostnordBookingService
         $pickup_address = [];
         // add service point data if they are enabled for the carrier
         if ($carrier_config["enable_pickup_point_selection"] === "1") {
-            // none if PostNord couldn't assign one when the order arrived without one, or if the order's carrier
-            // was changed from one without service points
+            // none if PostNord couldn't assign one when the order arrived without one, or if changing the order's
+            // carrier cleared it
             if (empty($booking->getServicepointid())) {
-                $this->_assignServicePoint($booking, $order, $address_delivery, $carrier_config);
+                $booking->setServicepointid($this->_getNearestServicePointId($address_delivery, $carrier_config));
             }
             // no details if PostNord couldn't be reached when the order was placed; details of another point are stale
             if (!$service_point || (string) ($service_point["servicePointId"] ?? "") !== (string) $booking->getServicepointid()) {
@@ -305,6 +305,9 @@ class VgPostnordBookingService
             ->setLabelData(json_encode($label_data))
             ->setFinalized(new \DateTime())
         ;
+        if ($pickup_address) {
+            $this->_setOrderServicePoint($booking, $order);
+        }
         // save now: PostNord has created the shipment, and nothing later in this request is sure to flush
         $this->entityManager->flush();
 
@@ -407,52 +410,52 @@ class VgPostnordBookingService
     }
 
     /**
-     * Give a booking without a service point the one chosen for the order's cart, or else the one nearest to the
-     * delivery address, as the order gets when it arrives without one. The order's cart data gets it too, as the
-     * order pages show the service point from there.
+     * Get the id of the service point nearest to the delivery address that suits the carrier, for a booking without
+     * one, as an order arriving without one gets
      *
-     * The details are fetched by the caller, as for a booking whose saved details are missing.
-     *
-     * @throws Exception if PostNord returns an error or finds no service point
-     * @throws ExceptionInterface
+     * @throws Exception if PostNord returns an error or finds no suitable service point
      */
-    private function _assignServicePoint(VgPostnordBooking $booking, Order $order, Address $address, array $carrier_config): void
+    private function _getNearestServicePointId(Address $address, array $carrier_config): string
     {
-        $repository = $this->entityManager->getRepository(VgPostnordCartData::class);
-        // a row of the cart that isn't linked to an order holds the shopper's choice, if linking it failed
-        $cartData = $booking->getCartData()
-            ?: $repository->findOneBy(["id_order" => (int) $order->id])
-            ?: $repository->findOneBy(["id_cart" => (int) $order->id_cart, "id_order" => null]);
-
-        if ($cartData && $cartData->getServicePointId()) {
-            $servicePointId = (string) $cartData->getServicePointId();
-        } else {
+        try {
             $servicePoint = \Vg_postnord::getNearestServicePointForAddress($this->client, $address, $carrier_config);
-            if (isset($servicePoint["error"])) {
-                $msg = $this->translator->trans("The order has no pickup point, and getting the one nearest to the delivery address from PostNord failed: %msg%", ["%msg%" => $servicePoint["error"]], "Modules.Vgpostnord.Service");
-                throw new Exception($msg);
-            }
-            if (empty($servicePoint["servicePointId"])) {
-                $msg = $this->translator->trans("The order has no pickup point, and PostNord found none near the delivery address. Check the delivery address.", [], "Modules.Vgpostnord.Service");
-                throw new Exception($msg);
-            }
-            $servicePointId = (string) $servicePoint["servicePointId"];
+        } catch (\Throwable $e) {
+            $servicePoint = ["error" => $e->getMessage()];
+        }
+        if (isset($servicePoint["error"])) {
+            $msg = $this->translator->trans("The booking has no pickup point, and getting the nearest one from PostNord failed: %msg%", ["%msg%" => $servicePoint["error"]], "Modules.Vgpostnord.Service");
+            throw new Exception($msg);
+        }
+        if (empty($servicePoint["servicePointId"])) {
+            $msg = $this->translator->trans("The booking has no pickup point, and PostNord found none near the delivery address that suits the carrier.", [], "Modules.Vgpostnord.Service");
+            throw new Exception($msg);
+        }
+
+        return (string) $servicePoint["servicePointId"];
+    }
+
+    /**
+     * Give the order's cart data the booking's service point if it has none, as the order pages show the service
+     * point from there
+     */
+    private function _setOrderServicePoint(VgPostnordBooking $booking, Order $order): void
+    {
+        $cartData = $this->entityManager->getRepository(VgPostnordCartData::class)->findOneBy(["id_order" => (int) $order->id]);
+        if ($cartData && $cartData->getServicePointId()) {
+            return;
         }
 
         if (!$cartData) {
-            $cartData = (new VgPostnordCartData())->setIdCart((int) $order->id_cart);
+            $cartData = (new VgPostnordCartData())
+                ->setIdCart((int) $order->id_cart)
+                ->setIdOrder((int) $order->id)
+            ;
             $this->entityManager->persist($cartData);
         }
         $cartData
-            ->setIdOrder((int) $order->id)
-            ->setServicePointId($servicePointId)
+            ->setServicePointId($booking->getServicepointid())
+            ->setServicePointData($booking->getServicePointData())
         ;
-
-        $booking
-            ->setServicepointid($servicePointId)
-            ->setCartData($cartData)
-        ;
-        $this->entityManager->flush();
     }
 
     /**

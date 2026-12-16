@@ -76,11 +76,11 @@ NEXT VERSION
   the classic and the hummingbird theme. Before, it could float onto the next box
 * An order that arrived without a pickup point (e.g. from a one-page checkout), and that
   couldn't be given one because PostNord couldn't be reached, can now be sent: the booking
-  gets the pickup point nearest to the delivery address when it is sent, and the order pages
-  show it. Before, sending failed with "Service point ID or data missing from booking" and
-  for most services the back office had no way to choose one. The same applies to an order
-  whose carrier was changed to one with pickup points. The log now has PostNord's reason when
-  no point can be given when the order arrives
+  gets the pickup point nearest to the delivery address when it is sent, and once PostNord
+  has created the shipment the order pages show it. Before, sending failed with "Service
+  point ID or data missing from booking" and for most services the back office had no way to
+  choose one. The same applies when changing the order's carrier cleared the booking's pickup
+  point. The log now has PostNord's reason when no point can be given when the order arrives
 
 20261001 v1.1.6
 ========
