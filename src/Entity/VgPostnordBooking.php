@@ -530,9 +530,11 @@ class VgPostnordBooking
             if (!$url) {
                 continue;
             }
+            // the code is the URL's id parameter
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
             $data[] = [
                 "url"   => $url,
-                "label" => explode("id=", $url, 2)[1] ?? $url
+                "label" => is_string($query["id"] ?? null) && $query["id"] !== "" ? $query["id"] : $url
             ];
         }
 

@@ -39,8 +39,8 @@ NEXT VERSION
 * The order's tracking number is now the first parcel's code of the most recently sent
   booking. Before, codes were appended to it, and once they no longer fit in its 64 characters
   (a fourth parcel or shipment) the new codes were dropped, so a shipment with 4 or more
-  parcels got no tracking number at all. All codes are still listed on the admin order page,
-  but shoppers now see only the latest shipment's first code
+  parcels got no tracking number at all. All codes are still listed on the admin order page
+  and on the customer's order details
 * The tracking link in the "shipped" email now links the order's tracking number. Before, it
   came from the order's oldest booking, and was missing if that booking had no label
 * If PostNord accepts a booking but its response can't be used (no labels, or a parcel
@@ -69,6 +69,11 @@ NEXT VERSION
   with the error by earlier versions are handled the same way. The details are also fetched
   again if those saved are for a different pickup point than the booking's
 * An unknown pickup point id gives an error on the booking form instead of a server error
+* The customer's order details (order history and guest tracking) list every sent shipment
+  with each parcel's tracking code, linked to PostNord's tracking page. This includes
+  shipments sent to home delivery, and orders whose carrier was changed after sending
+* The pickup point in the customer's order details is a box next to the addresses in both
+  the classic and the hummingbird theme. Before, it could float onto the next box
 
 20261001 v1.1.6
 ========

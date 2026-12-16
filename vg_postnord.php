@@ -1690,7 +1690,8 @@ class Vg_postnord extends CarrierModule
     }
 
     /**
-     * Show pickup location in storefront order detail views if one is selected
+     * Show the pickup point, if one is selected, and the tracking links of every sent booking in storefront order
+     * detail views (the customer's order history and guest tracking)
      *
      * @throws Exception
      */
@@ -1701,16 +1702,17 @@ class Vg_postnord extends CarrierModule
         if (!$Order) {
             return "";
         }
-        if (!static::isPostNordOrder($Order->id)) {
-            return "";
-        }
 
         try {
             /** @var EntityManager $entityManager */
             $entityManager = $this->get("doctrine.orm.entity_manager");
-            $repository = $entityManager->getRepository(VgPostnordCartData::class);
+            // the pickup point only while the order's carrier is PostNord's; sent shipments in any case
+            $cartData = static::isPostNordOrder((int) $Order->id)
+                ? $entityManager->getRepository(VgPostnordCartData::class)->findOneBy(["id_order" => $Order->id])
+                : null;
+            $shipments = $this->getOrderShipments((int) $Order->id, $entityManager);
         } catch (Exception $e) {
-            $this->logger->error("Error getting entity manager or repository", [
+            $this->logger->error("Error reading the order's PostNord data", [
                 "exception" => $e,
                 "hook"      => "hookDisplayOrderDetail",
                 "id_order"  => $Order->id
@@ -1718,26 +1720,82 @@ class Vg_postnord extends CarrierModule
             return "";
         }
 
-        $cartData = $repository->findOneBy(["id_order" => $Order->id]);
-        if (!$cartData) {
-            return "";
-        }
-        $service_point_data = static::decodeServicePointData($cartData->getServicePointData());
-        if (!$service_point_data) {
-            return "";
-        }
+        $html = "";
 
-        try {
-            $this->context->smarty->assign([
+        $service_point_data = $cartData ? static::decodeServicePointData($cartData->getServicePointData()) : null;
+        if ($service_point_data) {
+            $html .= $this->fetchOrderDetailTemplate("displayOrderDetail-service-point.tpl", [
                 "service_point" => $service_point_data,
                 "service_point_header" => $this->trans("Pickup point", [], "Modules.Vgpostnord.Admin")
-            ]);
-            return $this->context->smarty->fetch($this->local_path . "views/templates/hook/displayOrderDetail-service-point.tpl");
+            ], (int) $Order->id);
+        }
+
+        if ($shipments) {
+            $html .= $this->fetchOrderDetailTemplate("displayOrderDetail-tracking.tpl", [
+                "shipments"       => $shipments,
+                "shipments_header" => $this->trans("Shipments", [], "Modules.Vgpostnord.Shop"),
+                "sent_header"     => $this->trans("Sent", [], "Modules.Vgpostnord.Shop"),
+                "codes_header"    => $this->trans("Tracking number", [], "Modules.Vgpostnord.Shop"),
+            ], (int) $Order->id);
+        }
+
+        return $html;
+    }
+
+    /**
+     * Every sent booking of an order with its parcels' tracking links, the most recently sent first
+     *
+     * @return array<int, array{sent: string, parcels: array<int, array{code: string, url: string}>}>
+     */
+    private function getOrderShipments(int $id_order, EntityManager $entityManager): array
+    {
+        $bookings = array_filter(
+            $entityManager->getRepository(VgPostnordBooking::class)->findBy(["id_order" => $id_order]),
+            function (VgPostnordBooking $booking) {
+                return $booking->isFinalized() !== null;
+            }
+        );
+        usort($bookings, function (VgPostnordBooking $a, VgPostnordBooking $b) {
+            return [$b->isFinalized(), $b->getId()] <=> [$a->isFinalized(), $a->getId()];
+        });
+
+        $shipments = [];
+        foreach ($bookings as $booking) {
+            $parcels = [];
+            foreach ($booking->getTrackingData() as $tracking) {
+                // the link goes into an href: only web addresses
+                if (preg_match("#^https?://#i", $tracking["url"])) {
+                    $parcels[] = ["code" => $tracking["label"], "url" => $tracking["url"]];
+                }
+            }
+            if ($parcels) {
+                $shipments[] = [
+                    "sent"    => Tools::displayDate($booking->isFinalized()->format("Y-m-d H:i:s"), true),
+                    "parcels" => $parcels,
+                ];
+            }
+        }
+
+        return $shipments;
+    }
+
+    /**
+     * Render one of the order detail templates, or an empty string if it fails
+     *
+     * The variables are assigned to the template only, not to the page's other templates.
+     */
+    private function fetchOrderDetailTemplate(string $template, array $vars, int $id_order): string
+    {
+        try {
+            $tpl = $this->context->smarty->createTemplate($this->local_path . "views/templates/hook/" . $template, $this->context->smarty);
+            $tpl->assign($vars);
+            return $tpl->fetch();
         } catch (Exception $e) {
             $this->logger->error("Couldn't fetch Smarty template", [
                 "exception" => $e->getMessage(),
                 "hook"      => "hookDisplayOrderDetail",
-                "id_order"  => $Order->id,
+                "template"  => $template,
+                "id_order"  => $id_order,
             ]);
         }
 
