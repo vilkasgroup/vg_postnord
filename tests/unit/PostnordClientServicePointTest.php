@@ -102,4 +102,59 @@ class PostnordClientServicePointTest extends TestCase
 
         $this->assertSame(PostnordClient::ERROR_OTHER, $result['errorType']);
     }
+
+    public function testNearestServicePointIsTheFirstThatSuitsTheCarrier()
+    {
+        $client = $this->clientWithBody(['servicePointInformationResponse' => ['servicePoints' => [
+            self::point('1', 'Outdoor'),
+            self::point('2', 'Indoor'),
+            self::point('3', null),
+        ]]]);
+
+        $result = $client->getNearestServicePoint(['postalCode' => '00100', 'countryCode' => 'FI'], ['M7']);
+
+        $this->assertSame('2', $result['servicePointId']);
+    }
+
+    public static function noUsableServicePoint(): array
+    {
+        return [
+            'no service points' => [['servicePointInformationResponse' => ['servicePoints' => []]]],
+            'no list' => [['servicePointInformationResponse' => []]],
+            'only outdoor lockers' => [['servicePointInformationResponse' => ['servicePoints' => [self::point('1', 'Outdoor')]]]],
+            'no id' => [['servicePointInformationResponse' => ['servicePoints' => [['name' => 'Shop']]]]],
+        ];
+    }
+
+    /**
+     * @dataProvider noUsableServicePoint
+     */
+    public function testNoNearestServicePointIsAnEmptyResult(array $body)
+    {
+        $client = $this->clientWithBody($body);
+
+        $result = $client->getNearestServicePoint(['postalCode' => '00100', 'countryCode' => 'FI'], ['M7']);
+
+        $this->assertSame([], $result);
+    }
+
+    public function testNearestServicePointErrorIsPassedOn()
+    {
+        $body = json_encode([
+            'servicePointInformationResponse' => [
+                'compositeFault' => ['faults' => [['explanationText' => 'Invalid postal code']]],
+            ],
+        ]);
+        $client = new class('api.example.com', 'key') extends PostnordClient {
+            public function setHttpClient(HttpClientInterface $httpClient): void
+            {
+                $this->httpClient = $httpClient;
+            }
+        };
+        $client->setHttpClient(new MockHttpClient(new MockResponse($body, ['http_code' => 400])));
+
+        $result = $client->getNearestServicePoint(['postalCode' => 'x', 'countryCode' => 'FI']);
+
+        $this->assertSame(['error' => 'Invalid postal code', 'errorType' => PostnordClient::ERROR_FAULT], $result);
+    }
 }
