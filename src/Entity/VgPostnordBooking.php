@@ -242,6 +242,14 @@ class VgPostnordBooking
     }
 
     /**
+     * Whether the booking has at least one shipping label PDF
+     */
+    public function hasLabel(): bool
+    {
+        return !empty(json_decode((string) $this->label_data, true));
+    }
+
+    /**
      * @param string $label_data
      *
      * @return $this
@@ -522,9 +530,11 @@ class VgPostnordBooking
             if (!$url) {
                 continue;
             }
+            // the code is the URL's id parameter
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
             $data[] = [
                 "url"   => $url,
-                "label" => explode("id=", $url)[1]
+                "label" => is_string($query["id"] ?? null) && $query["id"] !== "" ? $query["id"] : $url
             ];
         }
 

@@ -44,21 +44,28 @@
                 <th>{{ 'Tracking'|trans({}, 'Modules.Vgpostnord.Admin') }}</th>
               </tr>
             {% endif %}
+            {# PostNord received the booking but its label wasn't saved: it can't be sent again #}
+            {% set received = not booking.finalized and booking.idBookingExternal %}
+            {% set sendable = not booking.finalized and not received and loop.index0 is same as(0) %}
             <tr>
               <td>{{ booking.id }}</td>
               <td>
-                {{ booking.finalized ?
-                booking.finalized|date('d-m-Y H:i:m') :
-               'Not sent'|trans({}, 'Modules.Vgpostnord.Admin') }}
+                {% if booking.finalized %}
+                  {{ booking.finalized|date('d-m-Y H:i') }}
+                {% elseif received %}
+                  {{ 'Received by PostNord, label missing'|trans({}, 'Modules.Vgpostnord.Admin') }}
+                {% else %}
+                  {{ 'Not sent'|trans({}, 'Modules.Vgpostnord.Admin') }}
+                {% endif %}
               </td>
-              {% if booking.idLabelExternal or (not booking.finalized and loop.index0 is same as(0)) %}
+              {% if booking.idLabelExternal or sendable %}
                 <td><a href="{{ path('admin_vg_postnord_fetch_label', {'id_booking': booking.id}) }}"
                        target="_blank">{{ booking.idLabelExternal ? 'Show'|trans({}, 'Modules.Vgpostnord.Admin') : 'Fetch label'|trans({}, 'Modules.Vgpostnord.Admin') }}</a>
                 </td>
               {% else %}
                 <td>{{ 'No label'|trans({}, 'Modules.Vgpostnord.Admin') }}</td>
               {% endif %}
-              {% if booking.idLabelExternal or (not booking.finalized and loop.index0 is same as(0)) %}
+              {% if booking.idLabelExternal or sendable %}
                 <td>
                   {% if booking.idLabelExternal %}
                     <a href="{{ path('admin_vg_postnord_fetch_return_label', {'id_booking': booking.id}) }}" target="_blank">
@@ -73,7 +80,7 @@
               {% else %}
                 <td>{{ 'No return label'|trans({}, 'Modules.Vgpostnord.Admin') }}</td>
               {% endif %}
-              {% if not booking.finalized and loop.index0 is same as(0) %}
+              {% if sendable %}
                 <td>
                   <a href="{{ path('admin_vg_postnord_edit_action', {'bookingId': booking.id}) }}">
                     {{ 'Edit'|trans({}, 'Modules.Vgpostnord.Admin') }}
