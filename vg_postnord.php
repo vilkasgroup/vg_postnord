@@ -1077,6 +1077,13 @@ class Vg_postnord extends CarrierModule
         $ctrl_url = $this->context->link->getModuleLink('vg_postnord', 'CartPickupPoint', [], true);
         $this->context->smarty->assign('vg_postnord_search_pickuppoints_action', $ctrl_url);
 
+        // messages for front.js, for when the server's response has none
+        $this->context->smarty->assign([
+            'vg_postnord_msg_searching'     => $this->trans('Searching…', [], 'Modules.Vgpostnord.Shop'),
+            'vg_postnord_msg_search_failed' => $this->trans('Could not fetch pickup points. Please try again later.', [], 'Modules.Vgpostnord.Shop'),
+            'vg_postnord_msg_save_failed'   => $this->trans('Could not save the pickup point. Please try again.', [], 'Modules.Vgpostnord.Shop'),
+        ]);
+
         return $this->display(__FILE__, 'carrierextracontent.tpl');
     }
 
@@ -1550,6 +1557,21 @@ class Vg_postnord extends CarrierModule
     }
 
     /**
+     * Translator for an email's language
+     *
+     * An email is in the customer's language, which is not the context's when an employee's action sends it.
+     */
+    private function getMailTranslator(int $id_lang)
+    {
+        $locale = $id_lang ? (string) (new Language($id_lang))->locale : '';
+        if ($locale === '' || $locale === $this->context->language->locale) {
+            return $this->getTranslator();
+        }
+
+        return $this->context->getTranslatorFromLocale($locale);
+    }
+
+    /**
      * Add new {postnord_service_point} template variable that contains
      * pickup location information to be used in order_conf email
      *
@@ -1596,7 +1618,8 @@ class Vg_postnord extends CarrierModule
             return;
         }
 
-        $service_point_header = $this->trans("Pickup point", [], "Modules.Vgpostnord.Admin");
+        $service_point_header = $this->getMailTranslator((int) ($params["id_lang"] ?? 0))
+            ->trans("Pickup point", [], "Modules.Vgpostnord.Shop");
         $delivery_address     = $service_point_data["deliveryAddress"];
 
         $service_point_no_html =
@@ -1726,7 +1749,7 @@ class Vg_postnord extends CarrierModule
         if ($service_point_data) {
             $html .= $this->fetchOrderDetailTemplate("displayOrderDetail-service-point.tpl", [
                 "service_point" => $service_point_data,
-                "service_point_header" => $this->trans("Pickup point", [], "Modules.Vgpostnord.Admin")
+                "service_point_header" => $this->trans("Pickup point", [], "Modules.Vgpostnord.Shop")
             ], (int) $Order->id);
         }
 
@@ -1858,7 +1881,7 @@ class Vg_postnord extends CarrierModule
         try {
             $this->context->smarty->assign([
                 "service_point" => $service_point_data,
-                "service_point_header" => $this->trans("Pickup point", [], "Modules.Vgpostnord.Admin")
+                "service_point_header" => $this->trans("Pickup point", [], "Modules.Vgpostnord.Shop")
             ]);
             return $this->context->smarty->fetch($this->local_path . "views/templates/hook/displayOrderConfirmation1-service-point.tpl");
         } catch (Exception $e) {
