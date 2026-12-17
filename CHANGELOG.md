@@ -74,6 +74,19 @@ NEXT VERSION
   shipments sent to home delivery, and orders whose carrier was changed after sending
 * The pickup point in the customer's order details is a box next to the addresses in both
   the classic and the hummingbird theme. Before, it could float onto the next box
+* Finnish and Swedish translations of the module's storefront texts are included. Translations
+  made in International > Translations still take precedence
+* When PostNord doesn't find the postal code, the checkout says "No pickup points found. Check
+  the postal code." in the shop's language instead of PostNord's English "Postalcode not
+  found". PostNord's other explanations are still shown as is
+* The checkout no longer shows untranslatable English: the placeholder pickup points shown
+  while searching say "Searching…" instead of a sample address, and when saving the chosen
+  pickup point fails, a translatable message is shown above the pickup points instead of an
+  English browser alert
+* "Pickup point" on the order pages and in the order confirmation email is now one of the
+  storefront texts (Modules.Vgpostnord.Shop) instead of the back office texts, so a translation
+  made for it under the back office texts has to be made again. The email uses the customer's
+  language also when an employee's action sends it
 * An order that arrived without a pickup point (e.g. from a one-page checkout), and that
   couldn't be given one because PostNord couldn't be reached, can now be sent: the booking
   gets the pickup point nearest to the delivery address when it is sent, and once PostNord

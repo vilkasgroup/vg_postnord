@@ -19,6 +19,8 @@ class PostnordClient
 {
     /** errorType values in the error results of the service point calls */
     public const ERROR_FAULT = 'fault';
+    /** a fault saying that PostNord didn't find the postal code; the error is PostNord's explanation text */
+    public const ERROR_POSTAL_CODE_NOT_FOUND = 'postalCodeNotFound';
     public const ERROR_CONNECTION = 'connection';
     public const ERROR_OTHER = 'other';
 
@@ -153,12 +155,13 @@ class PostnordClient
                 if (is_array($results) && array_key_exists('servicePointInformationResponse', $results)) {
                     $servicePointInformationResponse = $results['servicePointInformationResponse'];
                     if (array_key_exists('compositeFault', $servicePointInformationResponse)) {
-                        $compositeFaults = $servicePointInformationResponse['compositeFault']['faults'];
+                        $compositeFaults = $servicePointInformationResponse['compositeFault']['faults'] ?? [];
+                        $compositeFaults = is_array($compositeFaults) ? $compositeFaults : [];
                         $msg = '';
                         foreach ($compositeFaults as $compositeFault) {
-                            $msg .= $compositeFault['explanationText'];
+                            $msg .= $compositeFault['explanationText'] ?? '';
                         }
-                        throw new PostnordApiFaultException($msg);
+                        throw new PostnordApiFaultException($msg, $compositeFaults);
                     }
                 }
             }
@@ -198,12 +201,15 @@ class PostnordClient
      * helps shoppers. Anything else can be a raw response body (an HTML error page, internals), so it is replaced
      * with a generic message that only includes the HTTP status, as a hint for admins (e.g. 403 for a wrong API key;
      * the storefront shows its own message instead); the details are logged by the caller. errorType tells callers
-     * which one it is.
+     * which one it is. A fault for an unknown postal code gets its own errorType, so that the storefront can show
+     * its own translated message for it.
      */
     private function servicePointError(Exception $e): array
     {
         if ($e instanceof PostnordApiFaultException) {
-            return ['error' => $e->getMessage(), 'errorType' => self::ERROR_FAULT];
+            $type = $e->isPostalCodeNotFound() ? self::ERROR_POSTAL_CODE_NOT_FOUND : self::ERROR_FAULT;
+
+            return ['error' => $e->getMessage(), 'errorType' => $type];
         }
         if ($e instanceof PostnordConnectionException) {
             return ['error' => $e->getMessage(), 'errorType' => self::ERROR_CONNECTION];
