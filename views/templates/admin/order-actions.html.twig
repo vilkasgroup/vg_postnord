@@ -70,7 +70,7 @@
                   {% if booking.idLabelExternal %}
                     <a href="{{ path('admin_vg_postnord_fetch_return_label', {'id_booking': booking.id}) }}" target="_blank">
                       {{ booking.getReturnLabelData is not null ?
-                        'Show' :
+                        'Show'|trans({}, 'Modules.Vgpostnord.Admin') :
                         'Fetch label'|trans({}, 'Modules.Vgpostnord.Admin') }}
                     </a>
                   {% else %}

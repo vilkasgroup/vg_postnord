@@ -1,0 +1,619 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="vg_postnord" source-language="en-US" target-language="fi-FI" datatype="plaintext">
+    <body>
+      <trans-unit id="b93e62a0230d72484b840562c414ec59">
+        <source>Postnord</source>
+        <target>PostNord</target>
+      </trans-unit>
+      <trans-unit id="48c654f42a1c87592964101fed345fe8">
+        <source>Postnord shipping for your Prestashop</source>
+        <target>PostNord-toimitukset PrestaShop-kauppaasi</target>
+      </trans-unit>
+      <trans-unit id="863b7145670926776dfe92317c5fe1fa">
+        <source>Postnord Shipments</source>
+        <target>PostNord-lähetykset</target>
+      </trans-unit>
+      <trans-unit id="4d9ac946f92f7211e40671513c72fd09">
+        <source>Settings saved successfully.</source>
+        <target>Asetukset tallennettu.</target>
+      </trans-unit>
+      <trans-unit id="3d2786795025df47b2b535c15ae71234">
+        <source>Could not save settings.</source>
+        <target>Asetusten tallennus epäonnistui.</target>
+      </trans-unit>
+      <trans-unit id="f4f70727dc34561dfde1a3c529b6205c">
+        <source>Settings</source>
+        <target>Asetukset</target>
+      </trans-unit>
+      <trans-unit id="ec3028a12402ab7f43962a6f3a667b6e">
+        <source>Debug mode</source>
+        <target>Vianetsintätila</target>
+      </trans-unit>
+      <trans-unit id="4fd4910ce87b1b843f0a7a5d9b80f902">
+        <source>Write more debug logs</source>
+        <target>Kirjoita lokiin enemmän vianetsintätietoja</target>
+      </trans-unit>
+      <trans-unit id="00d23a76e43b46dae9ec7aa9dcbebb32">
+        <source>Enabled</source>
+        <target>Käytössä</target>
+      </trans-unit>
+      <trans-unit id="b9f5c797ebbf55adccdd8539a65a0241">
+        <source>Disabled</source>
+        <target>Pois käytöstä</target>
+      </trans-unit>
+      <trans-unit id="af70dfc5fe82357b428065bbcb894aa2">
+        <source>Fetch both labels</source>
+        <target>Hae molemmat osoitekortit</target>
+      </trans-unit>
+      <trans-unit id="ec51626e7df4f208c065d25c7e952225">
+        <source>Fetch shipping label and return label at the same time</source>
+        <target>Hae osoitekortti ja palautusosoitekortti samalla kertaa</target>
+      </trans-unit>
+      <trans-unit id="77f6b79623af4d67b3af6cc6e8cc60a4">
+        <source>Different return address</source>
+        <target>Eri palautusosoite</target>
+      </trans-unit>
+      <trans-unit id="56b5183696ec34a154acfa522745099a">
+        <source>Enable if the return address is different than shop address</source>
+        <target>Ota käyttöön, jos palautusosoite on eri kuin kaupan osoite</target>
+      </trans-unit>
+      <trans-unit id="e070485a7ea6b0bfe4cfcc8a67b06e21">
+        <source>Postnord issuer country</source>
+        <target>PostNord-sopimuksen maa</target>
+      </trans-unit>
+      <trans-unit id="ab4e8b1103d7d44c3c3854834b55ce5c">
+        <source>Get this information from Postnord.</source>
+        <target>Saat tämän tiedon PostNordilta.</target>
+      </trans-unit>
+      <trans-unit id="05a3cfd1a2643af5e80378ecef4ee019">
+        <source>Postnord hostname</source>
+        <target>PostNordin palvelinosoite</target>
+      </trans-unit>
+      <trans-unit id="574b0fbc77d01b9dfeaf3a9c851fb36c">
+        <source>Get this information from Postnord. Usually something like: atapi2.postnord.com</source>
+        <target>Saat tämän tiedon PostNordilta. Yleensä esimerkiksi: atapi2.postnord.com</target>
+      </trans-unit>
+      <trans-unit id="c6a68bf5d83897aedf0ce368a6861c41">
+        <source>Postnord apikey</source>
+        <target>PostNordin API-avain</target>
+      </trans-unit>
+      <trans-unit id="b847679504969ed9a01a642af71d285a">
+        <source>Get this information from Postnord. Something like abc123123123123abc123</source>
+        <target>Saat tämän tiedon PostNordilta. Esimerkiksi abc123123123123abc123</target>
+      </trans-unit>
+      <trans-unit id="ce854d598696f4a997a1dd4f8be5c637">
+        <source>Party ID</source>
+        <target>Asiakasnumero (Party ID)</target>
+      </trans-unit>
+      <trans-unit id="4f4fe3cdabb5d839382e868f154bda12">
+        <source>8 or 10 digits long customer number (Party ID). Get this information from Postnord</source>
+        <target>8 tai 10 numeron pituinen asiakasnumero (Party ID). Saat tämän tiedon PostNordilta</target>
+      </trans-unit>
+      <trans-unit id="b0dec4b5a9aad248070d3c9db24e6885">
+        <source>EORI number</source>
+        <target>EORI-numero</target>
+      </trans-unit>
+      <trans-unit id="eabc5286f7f19323fb672e10ec707d6e">
+        <source>Required for all customs declarations</source>
+        <target>Pakollinen kaikissa tulli-ilmoituksissa</target>
+      </trans-unit>
+      <trans-unit id="2ba08d53882f7e378d9bcfefbf27b00c">
+        <source>Default tariff number</source>
+        <target>Oletustullinimike</target>
+      </trans-unit>
+      <trans-unit id="e06c8e40a048e94023fda3a23992dde2">
+        <source>Default HS tariff number (see: tulltaxan.tullverket.se). Used to prefill tariff number for customs declarations.</source>
+        <target>HS-tullinimikkeen oletusarvo (katso tulltaxan.tullverket.se). Esitäytetään tulli-ilmoituksiin.</target>
+      </trans-unit>
+      <trans-unit id="37aaaf3a7245e554534d46edf328ba4a">
+        <source>Label paper size</source>
+        <target>Osoitekortin paperikoko</target>
+      </trans-unit>
+      <trans-unit id="ef27c02e01dea2ae2654da12d4674464">
+        <source>Paper size for labels.</source>
+        <target>Osoitekorttien paperikoko.</target>
+      </trans-unit>
+      <trans-unit id="c9cc8cce247e49bae79f15173ce97354">
+        <source>Save</source>
+        <target>Tallenna</target>
+      </trans-unit>
+      <trans-unit id="f5103d1473295c746f30f27d449397af">
+        <source>Shop Address Setting</source>
+        <target>Kaupan osoite</target>
+      </trans-unit>
+      <trans-unit id="e93c33bd1341ab74195430daeb63db13">
+        <source>Shop name</source>
+        <target>Kaupan nimi</target>
+      </trans-unit>
+      <trans-unit id="90ed58883831551ef960da4f7cde1240">
+        <source>Sender name</source>
+        <target>Lähettäjän nimi</target>
+      </trans-unit>
+      <trans-unit id="f5950197af6ababb580fd882fdfb5fcf">
+        <source>Shop street address</source>
+        <target>Kaupan katuosoite</target>
+      </trans-unit>
+      <trans-unit id="8cb56eceb09730f283c231945313c8b2">
+        <source>Sender street address</source>
+        <target>Lähettäjän katuosoite</target>
+      </trans-unit>
+      <trans-unit id="ce178f4fe9684e5786aff36ab3cf81f6">
+        <source>Shop postal code</source>
+        <target>Kaupan postinumero</target>
+      </trans-unit>
+      <trans-unit id="c7f52123ce360883ebde8fef87a6c166">
+        <source>Sender postal code</source>
+        <target>Lähettäjän postinumero</target>
+      </trans-unit>
+      <trans-unit id="8fa8206978f9fda520607751aa6c3f0e">
+        <source>Shop city</source>
+        <target>Kaupan postitoimipaikka</target>
+      </trans-unit>
+      <trans-unit id="c27ea7e02a5d89e054de6c3d0cea519f">
+        <source>Sender city</source>
+        <target>Lähettäjän postitoimipaikka</target>
+      </trans-unit>
+      <trans-unit id="957477a4bc1d37f1b4b809d50e308f16">
+        <source>Shop country</source>
+        <target>Kaupan maa</target>
+      </trans-unit>
+      <trans-unit id="c8291152acdcd94197f9a91da4657e44">
+        <source>Sender country</source>
+        <target>Lähettäjän maa</target>
+      </trans-unit>
+      <trans-unit id="02dac4e11305d0d3dc974f1bc08fbecb">
+        <source>Shop phone</source>
+        <target>Kaupan puhelinnumero</target>
+      </trans-unit>
+      <trans-unit id="d552a284b43330ea4a22ab71bc0627dc">
+        <source>Sender phone</source>
+        <target>Lähettäjän puhelinnumero</target>
+      </trans-unit>
+      <trans-unit id="1e5e49147c3e2f4982284f7c0b08bb07">
+        <source>Return Address Setting</source>
+        <target>Palautusosoite</target>
+      </trans-unit>
+      <trans-unit id="e455df9713b62b2280cc60bd429a453f">
+        <source>Return name</source>
+        <target>Palautusosoitteen nimi</target>
+      </trans-unit>
+      <trans-unit id="886482abcc602a54b7e2417f18766560">
+        <source>Return street address</source>
+        <target>Palautusosoitteen katuosoite</target>
+      </trans-unit>
+      <trans-unit id="f5f0f4464e2ffc5dde9097da423fc190">
+        <source>Return postal code</source>
+        <target>Palautusosoitteen postinumero</target>
+      </trans-unit>
+      <trans-unit id="a92ad2b87cb937244ff91a9ab5f0b369">
+        <source>Return city</source>
+        <target>Palautusosoitteen postitoimipaikka</target>
+      </trans-unit>
+      <trans-unit id="8f391585296b3c2b88bc8c26ea5f0887">
+        <source>Return country</source>
+        <target>Palautusosoitteen maa</target>
+      </trans-unit>
+      <trans-unit id="4949f3d20edbba1f974f6b331bc0d17b">
+        <source>Carrier Delivery Method Settings</source>
+        <target>Kuljetusliikkeiden toimitustavat</target>
+      </trans-unit>
+      <trans-unit id="0c7eacf72133da089f3fa02266f457f2">
+        <source>Please complete Host and Apikey settings to configure Carriers.</source>
+        <target>Täytä palvelinosoite ja API-avain, jotta voit määrittää kuljetusliikkeet.</target>
+      </trans-unit>
+      <trans-unit id="1c73a85bf448613004cb8077f5fc44b4">
+        <source>Failed fetching data from Postnord, check Host and Apikey</source>
+        <target>Tietojen haku PostNordilta epäonnistui. Tarkista palvelinosoite ja API-avain</target>
+      </trans-unit>
+      <trans-unit id="6229d1c62dc797dbece0906fa7eac400">
+        <source>Service code</source>
+        <target>Palvelukoodi</target>
+      </trans-unit>
+      <trans-unit id="d9a9818a860c481f952635c52894ed68">
+        <source>Service code for this carrier</source>
+        <target>Tämän kuljetusliikkeen palvelukoodi</target>
+      </trans-unit>
+      <trans-unit id="5b9087ed70f73eeabd25079baee41798">
+        <source>Enable pickup point selection</source>
+        <target>Noutopisteen valinta käyttöön</target>
+      </trans-unit>
+      <trans-unit id="bde47ecedac7e696822eb29aa0139c8f">
+        <source>Display pickup point selector to the customer during checkout.</source>
+        <target>Näytä asiakkaalle noutopisteen valinta kassalla.</target>
+      </trans-unit>
+      <trans-unit id="80b1dc2040f042edd133f81058105eb7">
+        <source>Service codes for pickup</source>
+        <target>Noutopisteiden tyyppikoodit</target>
+      </trans-unit>
+      <trans-unit id="cd805f91e51b78a5087bc5e0ebf206f9">
+        <source>Comma separated list of service codes to use to filter pickuppoints. See possible values below. Leave empty for no filtering.</source>
+        <target>Pilkuin eroteltu luettelo koodeista, joilla noutopisteet suodatetaan. Mahdolliset arvot alla. Jätä tyhjäksi, jos et halua suodattaa.</target>
+      </trans-unit>
+      <trans-unit id="4c5a9b27b1323f1df514405b3379cdec">
+        <source>Additional service codes</source>
+        <target>Lisäpalvelukoodit</target>
+      </trans-unit>
+      <trans-unit id="3727d4024ce4b684bf438eebc117897f">
+        <source>Set default additional service codes for this delivery method.</source>
+        <target>Tämän toimitustavan lisäpalvelujen oletuskoodit.</target>
+      </trans-unit>
+      <trans-unit id="3bf694db6deb9dc8c493b99c7a1c76e2">
+        <source>No carriers found.</source>
+        <target>Kuljetusliikkeitä ei löytynyt.</target>
+      </trans-unit>
+      <trans-unit id="49aeb0bc73991bd499dd19977c1ddb80">
+        <source>Party ID is not valid.</source>
+        <target>Asiakasnumero (Party ID) ei kelpaa.</target>
+      </trans-unit>
+      <trans-unit id="a4aee71916b3c17d772b11e1692cbcfe">
+        <source>Error fetching service code combinations: %error%</source>
+        <target>Palvelukoodiyhdistelmien haku epäonnistui: %error%</target>
+      </trans-unit>
+      <trans-unit id="9348f08e74ae4256a45eded98fb3b375">
+        <source>Create booking and fetch label</source>
+        <target>Luo lähetys ja hae osoitekortti</target>
+      </trans-unit>
+      <trans-unit id="50566314b5cd7c4c85cf77362a04c82f">
+        <source>Fetch label (PostNord)</source>
+        <target>Hae osoitekortti (PostNord)</target>
+      </trans-unit>
+      <trans-unit id="6c86a5eb24718dbf852d36e2b289633e">
+        <source>Edit Booking</source>
+        <target>Muokkaa lähetystä</target>
+      </trans-unit>
+      <trans-unit id="0292b9a0049103083b5ff13a6489b1dd">
+        <source>Missing id_order in request. Something is wrong.</source>
+        <target>Pyynnöstä puuttuu id_order. Jokin on vialla.</target>
+      </trans-unit>
+      <trans-unit id="ac50b7ec50427822ae3e0d660a52cab3">
+        <source>Could not create booking: %e%</source>
+        <target>Lähetyksen luonti epäonnistui: %e%</target>
+      </trans-unit>
+      <trans-unit id="a9cdce3c124f52c8a550f55e4c111799">
+        <source>New booking created successfully</source>
+        <target>Uusi lähetys luotu</target>
+      </trans-unit>
+      <trans-unit id="d292fc481a48b580059ce7721157bccc">
+        <source>Order %id_order% is not a PostNord order</source>
+        <target>Tilaus %id_order% ei ole PostNord-tilaus</target>
+      </trans-unit>
+      <trans-unit id="d86d1b3ffa56d25048495314b547ca2a">
+        <source>Failed to fetch label for order with id %id_order%. Error: %e%</source>
+        <target>Osoitekortin haku tilaukselle %id_order% epäonnistui. Virhe: %e%</target>
+      </trans-unit>
+      <trans-unit id="5f2aa8fcd804abcbcefc13941e15369d">
+        <source>No label data (order id %id_order%, booking id %id_booking%)</source>
+        <target>Ei osoitekortin tietoja (tilaus %id_order%, lähetys %id_booking%)</target>
+      </trans-unit>
+      <trans-unit id="8bf023e491163219f12acc113437cc5c">
+        <source>Couldn't find booking with id %id_booking%</source>
+        <target>Lähetystä %id_booking% ei löytynyt</target>
+      </trans-unit>
+      <trans-unit id="c6801379289c9ba9eb25e4193c79988e">
+        <source>No label data</source>
+        <target>Ei osoitekortin tietoja</target>
+      </trans-unit>
+      <trans-unit id="2d120738bb54914d6de4ca1da79d7634">
+        <source>Booking is missing return label data. Something is wrong.</source>
+        <target>Lähetykseltä puuttuvat palautusosoitekortin tiedot. Jokin on vialla.</target>
+      </trans-unit>
+      <trans-unit id="cc902033205757ae288895fe7d744522">
+        <source>Booking is missing label data. Something is wrong.</source>
+        <target>Lähetykseltä puuttuvat osoitekortin tiedot. Jokin on vialla.</target>
+      </trans-unit>
+      <trans-unit id="fe89251d1f81aa85c1fc4681ce19498a">
+        <source>No return label data</source>
+        <target>Ei palautusosoitekortin tietoja</target>
+      </trans-unit>
+      <trans-unit id="579e9ea18f86d0341580025fd141149e">
+        <source>Go to Order</source>
+        <target>Siirry tilaukseen</target>
+      </trans-unit>
+      <trans-unit id="6a1bd1a5c5cd363378ae7e1aedded58d">
+        <source>Missing id_booking in request. Something is wrong.</source>
+        <target>Pyynnöstä puuttuu id_booking. Jokin on vialla.</target>
+      </trans-unit>
+      <trans-unit id="ee165a95b115425b62f31e6d1c5c1e7a">
+        <source>Additional Services</source>
+        <target>Lisäpalvelut</target>
+      </trans-unit>
+      <trans-unit id="1efd6aa49a9318051180a66b3675b0c3">
+        <source>Enable additional services for the shipment</source>
+        <target>Valitse lähetyksen lisäpalvelut</target>
+      </trans-unit>
+      <trans-unit id="2c5bba9b4363a46a396d5e7718ee7dd7">
+        <source>Current Service Point</source>
+        <target>Nykyinen noutopiste</target>
+      </trans-unit>
+      <trans-unit id="dc546405eda5118a78f569524832e477">
+        <source>Change Service Point</source>
+        <target>Vaihda noutopiste</target>
+      </trans-unit>
+      <trans-unit id="25f75488c91cb6c3bab92672e479619f">
+        <source>Postal Code</source>
+        <target>Postinumero</target>
+      </trans-unit>
+      <trans-unit id="13348442cc6a27032d2b4aa28b75a5d3">
+        <source>Search</source>
+        <target>Hae</target>
+      </trans-unit>
+      <trans-unit id="1bd248f6ddd0c09b2c1394a6a409c1f1">
+        <source>New Service Point</source>
+        <target>Uusi noutopiste</target>
+      </trans-unit>
+      <trans-unit id="2eec4b4dd85a4b836886e8deb44d47d9">
+        <source>Change to New Service Point</source>
+        <target>Vaihda uuteen noutopisteeseen</target>
+      </trans-unit>
+      <trans-unit id="af0924a4a04778667c6e5afb3024f8da">
+        <source>Add parcel</source>
+        <target>Lisää paketti</target>
+      </trans-unit>
+      <trans-unit id="2dda1b7029e68587876f96665f46a2f2">
+        <source>Parcel data</source>
+        <target>Pakettien tiedot</target>
+      </trans-unit>
+      <trans-unit id="71539cbd3a25655fb9945c0992b1056f">
+        <source>Customs declaration</source>
+        <target>Tulli-ilmoitus</target>
+      </trans-unit>
+      <trans-unit id="0d9175fe89fb80d815e7d03698b6e83a">
+        <source>Gift</source>
+        <target>Lahja</target>
+      </trans-unit>
+      <trans-unit id="f28128b38efbc6134dc40751ee21fd29">
+        <source>Documents</source>
+        <target>Asiakirjat</target>
+      </trans-unit>
+      <trans-unit id="4762fdc5fdf2ab3118f73fe252a6668b">
+        <source>Returns</source>
+        <target>Palautukset</target>
+      </trans-unit>
+      <trans-unit id="24f58c7c6c49860be151a2c2fd6dd2fd">
+        <source>Commercial Sample</source>
+        <target>Kaupallinen näyte</target>
+      </trans-unit>
+      <trans-unit id="52ef9633d88a7480b3a938ff9eaa2a25">
+        <source>Others</source>
+        <target>Muut</target>
+      </trans-unit>
+      <trans-unit id="386c339d37e737a436499d423a77df0c">
+        <source>Currency</source>
+        <target>Valuutta</target>
+      </trans-unit>
+      <trans-unit id="02f5894dcb932f7c99182d87eccc7232">
+        <source>Category of item</source>
+        <target>Sisällön luokka</target>
+      </trans-unit>
+      <trans-unit id="b72ac10807b29c77f5b7e4b80ea40414">
+        <source>Explanation</source>
+        <target>Selitys</target>
+      </trans-unit>
+      <trans-unit id="946e86cf6189f210be2809ee11a1a52c">
+        <source>Add content line</source>
+        <target>Lisää sisältörivi</target>
+      </trans-unit>
+      <trans-unit id="829253ef1d94ea8b759bc10b07b8a053">
+        <source>Detailed description</source>
+        <target>Sisällön erittely</target>
+      </trans-unit>
+      <trans-unit id="89d9234dfd8c47a5248fab9c9383c94e">
+        <source>Detailed description of the content</source>
+        <target>Sisällön tarkka kuvaus</target>
+      </trans-unit>
+      <trans-unit id="694e8d1f2ee056f98ee488bdc4982d73">
+        <source>Quantity</source>
+        <target>Määrä</target>
+      </trans-unit>
+      <trans-unit id="91721604210524b7051d99c4c8478715">
+        <source>Weight (kg)</source>
+        <target>Paino (kg)</target>
+      </trans-unit>
+      <trans-unit id="689202409e48743b914713f96d93947c">
+        <source>Value</source>
+        <target>Arvo</target>
+      </trans-unit>
+      <trans-unit id="51b31c1930dd8b8d0dad1e9fecf4c8f2">
+        <source>HS tariff number</source>
+        <target>HS-tullinimike</target>
+      </trans-unit>
+      <trans-unit id="317a68a193904b792372864e6e632955">
+        <source>Country code (ISO 3166)</source>
+        <target>Maakoodi (ISO 3166)</target>
+      </trans-unit>
+      <trans-unit id="ec6e095fe4dedb9d6c305bc263f10dc6">
+        <source>Remove content line</source>
+        <target>Poista sisältörivi</target>
+      </trans-unit>
+      <trans-unit id="20fbaa7c1bf32aa91ed46514737a0687">
+        <source>Height (cm)</source>
+        <target>Korkeus (cm)</target>
+      </trans-unit>
+      <trans-unit id="3d0ed3e9145be53d081d10fe37c93290">
+        <source>Width (cm)</source>
+        <target>Leveys (cm)</target>
+      </trans-unit>
+      <trans-unit id="d39e1498c3bd289bb7ed63f790adfb0d">
+        <source>Length (cm)</source>
+        <target>Pituus (cm)</target>
+      </trans-unit>
+      <trans-unit id="9718c20e8823176127a6e8453eba5bf4">
+        <source>Remove parcel</source>
+        <target>Poista paketti</target>
+      </trans-unit>
+      <trans-unit id="42690a81114ca12916d8ba68cdb84bb7">
+        <source>PostNord Booking</source>
+        <target>PostNord-lähetykset</target>
+      </trans-unit>
+      <trans-unit id="5ea82200c97fb7da070825af0912ed4e">
+        <source>Booking ID</source>
+        <target>Lähetyksen ID</target>
+      </trans-unit>
+      <trans-unit id="d79cf3f429596f77db95c65074663a54">
+        <source>Order ID</source>
+        <target>Tilauksen ID</target>
+      </trans-unit>
+      <trans-unit id="589b982f83d32ab3062adeb7128f5502">
+        <source>Servicepoint ID</source>
+        <target>Noutopisteen ID</target>
+      </trans-unit>
+      <trans-unit id="65457a3fa7904cfb30c890a602332205">
+        <source>Finalized</source>
+        <target>Lähetetty</target>
+      </trans-unit>
+      <trans-unit id="004bf6c9a40003140292e97330236c53">
+        <source>Action</source>
+        <target>Toiminto</target>
+      </trans-unit>
+      <trans-unit id="7dce122004969d56ae2e0245cb754d35">
+        <source>Edit</source>
+        <target>Muokkaa</target>
+      </trans-unit>
+      <trans-unit id="06ad314b340900d226b1196e1fe289e9">
+        <source>Quick start</source>
+        <target>Pikaopas</target>
+      </trans-unit>
+      <trans-unit id="8cd4ed2cb28e74ace02792040604cafc">
+        <source>First configure your carriers. Then on this configuration page set up which carriers you want to use with Postnord and set up your apikey and host values.</source>
+        <target>Määritä ensin kuljetusliikkeet. Valitse sitten tällä asetussivulla, mitä kuljetusliikkeitä käytät PostNordin kanssa, ja anna API-avain ja palvelinosoite.</target>
+      </trans-unit>
+      <trans-unit id="0b35e8f0f04794f664d05bf7ab5e4edb">
+        <source>Test that you get the pickup locations selectable in storefront and test label generation in BO orders page</source>
+        <target>Testaa, että noutopisteet voi valita kaupan kassalla, ja testaa osoitekorttien luonti taustajärjestelmän tilaussivulla</target>
+      </trans-unit>
+      <trans-unit id="f4c6f851b00d5518bf888815de279aba">
+        <source>Notes</source>
+        <target>Huomautuksia</target>
+      </trans-unit>
+      <trans-unit id="c937e7ce94ad30bdf65f3d53e7a36c14">
+        <source>Service codes for pickup filter</source>
+        <target>Noutopisteiden suodatuksen tyyppikoodit</target>
+      </trans-unit>
+      <trans-unit id="ca9765e334189344e491066ea3865fb6">
+        <source>If left empty</source>
+        <target>Jos kenttä jätetään tyhjäksi</target>
+      </trans-unit>
+      <trans-unit id="6a2b72a94f093fa5ba744c4b00945563">
+        <source>all types are included</source>
+        <target>kaikki tyypit ovat mukana</target>
+      </trans-unit>
+      <trans-unit id="007c8bbe1af76bd7db332c5c88e6fae9">
+        <source>Fetch labels</source>
+        <target>Hae osoitekortit</target>
+      </trans-unit>
+      <trans-unit id="584db69bbd532ece5d3bb1aeeb14c330">
+        <source>Fetching labels...</source>
+        <target>Haetaan osoitekortteja...</target>
+      </trans-unit>
+      <trans-unit id="de7f960ddad30ce56a9ef5482606f01b">
+        <source>Open labels</source>
+        <target>Avaa osoitekortit</target>
+      </trans-unit>
+      <trans-unit id="5d4afb0376a8ffe1c2a169d4988aff7a">
+        <source>Merging labels...</source>
+        <target>Yhdistetään osoitekortteja...</target>
+      </trans-unit>
+      <trans-unit id="d3c5f83c22593941826eb630161bbe67">
+        <source>No bookings were generated.</source>
+        <target>Lähetyksiä ei luotu.</target>
+      </trans-unit>
+      <trans-unit id="96790179f0e583b6c23822bd8348d8a1">
+        <source>Error merging labels: </source>
+        <target>Osoitekorttien yhdistäminen epäonnistui: </target>
+      </trans-unit>
+      <trans-unit id="f92965e2c8a7afb3c1b9a5c09a263636">
+        <source>Done</source>
+        <target>Valmis</target>
+      </trans-unit>
+      <trans-unit id="902b0d55fddef6f8d651fe1035b7d4bd">
+        <source>Error</source>
+        <target>Virhe</target>
+      </trans-unit>
+      <trans-unit id="4dd6e9a42a8b2db8ddcb8624f053ee84">
+        <source>No service point</source>
+        <target>Ei noutopistettä</target>
+      </trans-unit>
+      <trans-unit id="a57d7c6dc036a4e11a1f46e80b6749c3">
+        <source>Booking information</source>
+        <target>Lähetyksen tiedot</target>
+      </trans-unit>
+      <trans-unit id="6b7653c9930e6052d7788549070b743b">
+        <source>No bookings</source>
+        <target>Ei lähetyksiä</target>
+      </trans-unit>
+      <trans-unit id="57ae83b878ce1080a7c2e80891af9f2e">
+        <source>Past bookings</source>
+        <target>Aiemmat lähetykset</target>
+      </trans-unit>
+      <trans-unit id="b718adec73e04ce3ec720dd11a06a308">
+        <source>ID</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="b021df6aac4654c454f46c77646e745f">
+        <source>Label</source>
+        <target>Osoitekortti</target>
+      </trans-unit>
+      <trans-unit id="1ddc6071aaec61e06b4af43d015d6cf4">
+        <source>Return Label</source>
+        <target>Palautus­osoitekortti</target>
+      </trans-unit>
+      <trans-unit id="06df33001c1d7187fdd81ea1f5b277aa">
+        <source>Actions</source>
+        <target>Toiminnot</target>
+      </trans-unit>
+      <trans-unit id="2205dc082ba550b67ad71e3e2241d9a6">
+        <source>Tracking</source>
+        <target>Seuranta</target>
+      </trans-unit>
+      <trans-unit id="e29dd552cc9618fc0f9c1cd42299cbe0">
+        <source>Received by PostNord, label missing</source>
+        <target>PostNord vastaanotti, osoitekortti puuttuu</target>
+      </trans-unit>
+      <trans-unit id="3c8d5a29d8493af7344222d7767eb978">
+        <source>Not sent</source>
+        <target>Ei lähetetty</target>
+      </trans-unit>
+      <trans-unit id="498f79c4c5bbde77f1bceb6c86fd0f6d">
+        <source>Show</source>
+        <target>Näytä</target>
+      </trans-unit>
+      <trans-unit id="097958ac260c52bf84a00e882b57f749">
+        <source>Fetch label</source>
+        <target>Hae osoitekortti</target>
+      </trans-unit>
+      <trans-unit id="222a8b119c26721201d359b27ad4260d">
+        <source>No label</source>
+        <target>Ei osoitekorttia</target>
+      </trans-unit>
+      <trans-unit id="ed2d612567b0486579a0cf58e38952e5">
+        <source>No return label</source>
+        <target>Ei palautus­osoitekorttia</target>
+      </trans-unit>
+      <trans-unit id="5b6879307d806fb5dd3a0b1c0dd48c89">
+        <source>Show both labels</source>
+        <target>Näytä molemmat osoitekortit</target>
+      </trans-unit>
+      <trans-unit id="f2163d7a10f352618af769025a4ba6d4">
+        <source>Create booking</source>
+        <target>Luo lähetys</target>
+      </trans-unit>
+      <trans-unit id="6b19205bb0284ab9dc026e95ee5a8b98">
+        <source>Postnord Booking</source>
+        <target>PostNord-lähetys</target>
+      </trans-unit>
+      <trans-unit id="f0ee55b2dc4398c14edcb97f9d35fed5">
+        <source>No pickup points found.</source>
+        <target>Noutopisteitä ei löytynyt.</target>
+      </trans-unit>
+      <trans-unit id="fe18323671e928a3fb8f4388159be29b">
+        <source>Save &amp; stay</source>
+        <target>Tallenna ja jää sivulle</target>
+      </trans-unit>
+      <trans-unit id="61d9b27df008406c80eb2761390dd7b6">
+        <source>Save &amp; go to order</source>
+        <target>Tallenna ja siirry tilaukseen</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -27,7 +27,7 @@ class VgPostnordDetailedDescriptionType extends TranslatorAwareType
                 'constraints' => [new Length(['min' => 1, 'max' => 35])]
             ])
             ->add('quantity', NumberType::class, [
-                'label' => 'Quantity',
+                'label' => $this->trans('Quantity', 'Modules.Vgpostnord.Admin'),
                 'required' => true
             ])
             ->add('grossWeight', NumberType::class, [

@@ -3,7 +3,7 @@
     <p>{l s='Service codes for pickup filter' d='Modules.Vgpostnord.Admin'}</p>
     <p>
     <ul>
-        <li><strong>If left empty</strong> - all types are included</li>
+        <li><strong>{l s='If left empty' d='Modules.Vgpostnord.Admin'}</strong> - {l s='all types are included' d='Modules.Vgpostnord.Admin'}</li>
         <li><strong>2</strong> - Parcel Box Location (Nordic)</li>
         <li><strong>4</strong> - Postbutik (DK)</li>
         <li><strong>6</strong> - Posthus (DK)</li>

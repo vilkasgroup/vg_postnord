@@ -45,10 +45,12 @@ class VgPostnordCustomsDeclarationType extends TranslatorAwareType
 
         $builder
             ->add('currency', ChoiceType::class, [
+                'label' => $this->trans('Currency', 'Modules.Vgpostnord.Admin'),
                 'choices' => $currency_choices,
                 'data' => $currency
             ])
             ->add('categoryOfItem', ChoiceType::class, [
+                'label' => $this->trans('Category of item', 'Modules.Vgpostnord.Admin'),
                 'choices' => $categories,
                 'data' => $category
             ])
