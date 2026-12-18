@@ -66,7 +66,7 @@ class VgPostnordBookingGridDefinitionFactory extends AbstractGridDefinitionFacto
                     ])
             )
             ->add((new ActionColumn('action'))
-                ->setName($this->trans('Action', [], 'Module.Vgpostnord.Admin'))
+                ->setName($this->trans('Action', [], 'Modules.Vgpostnord.Admin'))
                 ->setOptions([
                     'actions'=>$this->getRowActions()
                 ])

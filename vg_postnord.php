@@ -53,9 +53,9 @@ class Vg_postnord extends CarrierModule
 
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
 
+        // getTabs() adds the name
         $this->tabs = [
             [
-                'name' => $this->trans('Postnord Shipments', [], 'Modules.Vgpostnord.Admin'),
                 'parent_class_name' => 'AdminParentOrders',
                 'route_name' => 'admin_vg_postnord_list_action',
                 'class_name' => 'VgPostnordBookingController',
@@ -69,6 +69,35 @@ class Vg_postnord extends CarrierModule
     public function isUsingNewTranslationSystem(): bool
     {
         return true;
+    }
+
+    /**
+     * The module's tabs, named in every language of the shop
+     *
+     * PrestaShop saves a tab's name for each language when it installs the module. A plain string would be saved
+     * as is for all of them, and translating the names in the constructor would do it on every page.
+     */
+    public function getTabs()
+    {
+        $name = $this->getShipmentsTabNames();
+
+        return array_map(function (array $tab) use ($name) {
+            return $tab + ['name' => $name];
+        }, $this->tabs);
+    }
+
+    /**
+     * The "Postnord Shipments" tab's name in each language of the shop, keyed by locale
+     */
+    public function getShipmentsTabNames(): array
+    {
+        $names = [];
+        foreach (Language::getLanguages(false) as $language) {
+            $names[$language['locale']] = $this->getTranslatorForLocale((string) $language['locale'])
+                ->trans('Postnord Shipments', [], 'Modules.Vgpostnord.Admin');
+        }
+
+        return $names;
     }
 
     /**
@@ -436,6 +465,23 @@ class Vg_postnord extends CarrierModule
     }
 
     /**
+     * Choices for the sender and return address country, named in the employee's language
+     *
+     * The names are the shop's own country names; a country the shop doesn't have shows its ISO code.
+     */
+    protected function getSenderCountryOptions(): array
+    {
+        $options = [];
+        foreach (['FI', 'AX', 'SE', 'DK', 'NO'] as $iso) {
+            $id_country = (int) Country::getByIso($iso);
+            $name = $id_country ? Country::getNameById((int) $this->context->language->id, $id_country) : '';
+            $options[] = ['id' => $iso, 'name' => $name ?: $iso];
+        }
+
+        return $options;
+    }
+
+    /**
      * Create a form to store shop address
      * address will be stored in VG_POSTNORD_SHOP_ADDRESS as json
      */
@@ -477,13 +523,7 @@ class Vg_postnord extends CarrierModule
                         'name' => 'shop_country',
                         'label' => $this->trans('Shop country', [], 'Modules.Vgpostnord.Admin'),
                         'options' => [
-                            'query' => [
-                                ['id' => 'FI', 'name' => 'Finland'],
-                                ['id' => 'AX', 'name' => 'Åland'],
-                                ['id' => 'SE', 'name' => 'Sweden'],
-                                ['id' => 'DK', 'name' => 'Denmark'],
-                                ['id' => 'NO', 'name' => 'Norway'],
-                            ],
+                            'query' => $this->getSenderCountryOptions(),
                             'id' => 'id',
                             'name' => 'name',
                             'default' => null,
@@ -567,13 +607,7 @@ class Vg_postnord extends CarrierModule
                         'name' => 'return_country',
                         'label' => $this->trans('Return country', [], 'Modules.Vgpostnord.Admin'),
                         'options' => [
-                            'query' => [
-                                ['id' => 'FI', 'name' => 'Finland'],
-                                ['id' => 'AX', 'name' => 'Åland'],
-                                ['id' => 'SE', 'name' => 'Sweden'],
-                                ['id' => 'DK', 'name' => 'Denmark'],
-                                ['id' => 'NO', 'name' => 'Norway'],
-                            ],
+                            'query' => $this->getSenderCountryOptions(),
                             'id' => 'id',
                             'name' => 'name',
                             'default' => null,
@@ -1572,7 +1606,14 @@ class Vg_postnord extends CarrierModule
      */
     private function getMailTranslator(int $id_lang)
     {
-        $locale = $id_lang ? (string) (new Language($id_lang))->locale : '';
+        return $this->getTranslatorForLocale($id_lang ? (string) (new Language($id_lang))->locale : '');
+    }
+
+    /**
+     * Translator for a language, which may not be the context's
+     */
+    private function getTranslatorForLocale(string $locale)
+    {
         if ($locale === '' || $locale === $this->context->language->locale) {
             return $this->getTranslator();
         }
