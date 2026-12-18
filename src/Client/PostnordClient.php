@@ -271,6 +271,25 @@ class PostnordClient
     }
 
     /**
+     * Get the nearest service point by address, for assigning one when none was chosen
+     *
+     * @return array the service point; an empty array if PostNord found none; or an error (see servicePointError())
+     *
+     * @throws Exception|ExceptionInterface
+     */
+    public function getNearestServicePoint(array $parameters, $service_codes = []): array
+    {
+        $response = $this->getServicePointsByAddress($parameters, $service_codes);
+        if (isset($response['error'])) {
+            return $response;
+        }
+
+        $servicePoint = $response['servicePoints'][0] ?? null;
+
+        return is_array($servicePoint) && !empty($servicePoint['servicePointId']) ? $servicePoint : [];
+    }
+
+    /**
      * Get service point information by id
      *
      * Like the search, returns an error (see servicePointError()) instead of throwing, also when PostNord doesn't

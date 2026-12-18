@@ -1331,7 +1331,6 @@ class Vg_postnord extends CarrierModule
         }
 
         $carrier_config = $this->getCarrierConfiguration($carrier->id_reference);
-        $service_codes = static::getCombinedServiceCodesForConfig($carrier_config);
         if ($carrier_config["enable_pickup_point_selection"] !== "1") {
             // have to make this check here and not right after fetching the cart data, since the else clause below
             // will have to create the data if it doesn't exist
@@ -1353,37 +1352,22 @@ class Vg_postnord extends CarrierModule
                     "id_order" => $order->id
                 ]);
 
-                $address     = new Address($order->id_address_delivery);
-                $countryCode = Country::getIsoById($address->id_country);
-                $typeId      = $carrier_config["service_codes"];
-
-                $params = [
-                    'countryCode'           => $countryCode,
-                    'agreementCountry'      => $countryCode,
-                    'city'                  => $address->city,
-                    'postalCode'            => $address->postcode,
-                    'streetName'            => $address->address1,
-                    // more than one, because the M7 filter can remove the nearest
-                    'numberOfServicePoints' => 10,
-                    'typeId'                => $typeId
-                ];
-
+                // without one, the booking gets the nearest service point when it is sent
                 try {
-                    $response = $client->getServicePointsByAddress($params, $service_codes);
-                    if (
-                        array_key_exists("servicePoints", $response)
-                        && !empty($response["servicePoints"])
-                        && array_key_exists("servicePointId", $response["servicePoints"][0])
-                    ) {
-                        $servicePointId = $response["servicePoints"][0]["servicePointId"];
-                        $cartData = $repository->upsertCartServicePointId($cart->id, $servicePointId);
+                    $servicePoint = static::getNearestServicePointForAddress(
+                        $client,
+                        new Address($order->id_address_delivery),
+                        $carrier_config
+                    );
+                    if (!empty($servicePoint["servicePointId"])) {
+                        $cartData = $repository->upsertCartServicePointId($cart->id, (string) $servicePoint["servicePointId"]);
                     } else {
-                        $this->logger->error("Service point not found in response!", [
+                        $this->logger->error("Could not assign a service point", [
                             "hook"     => "actionValidateOrder",
+                            "error"    => $servicePoint["error"] ?? "PostNord found no service point near the delivery address",
                             "id_order" => $order->id,
                             "id_cart"  => $cart->id
                         ]);
-                        return;
                     }
                 } catch (ExceptionInterface | Exception $e) {
                     $this->logger->error('Error assigning service point', [
@@ -1392,8 +1376,10 @@ class Vg_postnord extends CarrierModule
                         'id_order'  => $order->id,
                         'id_cart'   => $cart->id
                     ]);
+                }
 
-                    return;
+                if (!$cartData) {
+                    return; // nothing to link to the order
                 }
             }
         }
@@ -1444,6 +1430,29 @@ class Vg_postnord extends CarrierModule
                 'id_order'  => $order->id,
             ]);
         }
+    }
+
+    /**
+     * Get the service point nearest to an address that suits the carrier, for an order without one
+     *
+     * @return array see PostnordClient::getNearestServicePoint()
+     *
+     * @throws Exception|ExceptionInterface
+     */
+    public static function getNearestServicePointForAddress(PostnordClient $client, Address $address, array $carrier_config): array
+    {
+        $countryCode = Country::getIsoById($address->id_country);
+
+        return $client->getNearestServicePoint([
+            'countryCode'           => $countryCode,
+            'agreementCountry'      => $countryCode,
+            'city'                  => $address->city,
+            'postalCode'            => $address->postcode,
+            'streetName'            => $address->address1,
+            // more than one, because the M7 filter can remove the nearest
+            'numberOfServicePoints' => 10,
+            'typeId'                => $carrier_config["service_codes"] ?? '',
+        ], static::getCombinedServiceCodesForConfig($carrier_config));
     }
 
     /**
