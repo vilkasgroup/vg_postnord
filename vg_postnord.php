@@ -53,9 +53,12 @@ class Vg_postnord extends CarrierModule
 
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
 
-        // getTabs() adds the name
         $this->tabs = [
             [
+                // getTabs() names it in every language; PrestaShop names it from the wording in languages added later
+                'name' => $this->trans('Postnord Shipments', [], 'Modules.Vgpostnord.Admin'),
+                'wording' => 'Postnord Shipments',
+                'wording_domain' => 'Modules.Vgpostnord.Admin',
                 'parent_class_name' => 'AdminParentOrders',
                 'route_name' => 'admin_vg_postnord_list_action',
                 'class_name' => 'VgPostnordBookingController',
@@ -74,30 +77,58 @@ class Vg_postnord extends CarrierModule
     /**
      * The module's tabs, named in every language of the shop
      *
-     * PrestaShop saves a tab's name for each language when it installs the module. A plain string would be saved
-     * as is for all of them, and translating the names in the constructor would do it on every page.
+     * PrestaShop saves a tab's name for each language when it installs the module, and a plain string would be
+     * saved as is for all of them.
      */
     public function getTabs()
     {
-        $name = $this->getShipmentsTabNames();
+        $tabs = $this->tabs;
+        $tabs[0]['name'] = $this->getShipmentsTabNames();
 
-        return array_map(function (array $tab) use ($name) {
-            return $tab + ['name' => $name];
-        }, $this->tabs);
+        return $tabs;
     }
 
     /**
      * The "Postnord Shipments" tab's name in each language of the shop, keyed by locale
+     *
+     * The names come from the module's own translation files, as PrestaShop's translation cache may not have them yet
+     * while the module is being installed or upgraded. A language without a translation gets the English name.
      */
     public function getShipmentsTabNames(): array
     {
+        $source = 'Postnord Shipments';
         $names = [];
         foreach (Language::getLanguages(false) as $language) {
-            $names[$language['locale']] = $this->getTranslatorForLocale((string) $language['locale'])
-                ->trans('Postnord Shipments', [], 'Modules.Vgpostnord.Admin');
+            $locale = (string) $language['locale'];
+            $names[$locale] = static::getBundledTranslation($this->getLocalPath(), 'ModulesVgpostnordAdmin', $locale, $source)
+                ?? $source;
         }
 
         return $names;
+    }
+
+    /**
+     * A text's translation in the module's own XLIFF file for a domain and locale, or null if it has none
+     */
+    public static function getBundledTranslation(string $module_path, string $domain, string $locale, string $source): ?string
+    {
+        $file = $module_path . 'translations/' . $locale . '/' . $domain . '.' . $locale . '.xlf';
+        if (!preg_match('/^[a-z]{2,3}-[A-Z]{2}$/', $locale) || !is_file($file)) {
+            return null;
+        }
+        $xliff = simplexml_load_file($file);
+        if ($xliff === false) {
+            return null;
+        }
+        foreach ($xliff->file->body->{'trans-unit'} as $unit) {
+            if ((string) $unit->source === $source) {
+                $target = (string) $unit->target;
+
+                return $target !== '' ? $target : null;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -1606,14 +1637,7 @@ class Vg_postnord extends CarrierModule
      */
     private function getMailTranslator(int $id_lang)
     {
-        return $this->getTranslatorForLocale($id_lang ? (string) (new Language($id_lang))->locale : '');
-    }
-
-    /**
-     * Translator for a language, which may not be the context's
-     */
-    private function getTranslatorForLocale(string $locale)
-    {
+        $locale = $id_lang ? (string) (new Language($id_lang))->locale : '';
         if ($locale === '' || $locale === $this->context->language->locale) {
             return $this->getTranslator();
         }

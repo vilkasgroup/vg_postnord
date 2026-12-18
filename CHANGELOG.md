@@ -101,7 +101,8 @@ NEXT VERSION
   "Category of item" in the customs declaration, the shipment list's "Action" column, and
   "If left empty" in the pickup point type notes. The sender and return address country lists
   use the shop's own country names
-* The "Postnord Shipments" menu item is named in each language of the shop. Upgrading
+* The "Postnord Shipments" menu item is named in each language of the shop, also in languages
+  added later. Upgrading
   translates it in the languages where it still has the English name it got at install; a
   name changed in the back office is kept
 

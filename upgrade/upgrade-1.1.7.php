@@ -17,7 +17,8 @@ if (!defined("_PS_VERSION_")) {
  * uses.
  *
  * Also translates the "Postnord Shipments" tab's name in the languages where it is still the English one that
- * PrestaShop saved at install for every language. A name the merchant has changed is kept.
+ * PrestaShop saved at install for every language. A name the merchant has changed is kept. The tab gets the
+ * wording PrestaShop uses to name it in languages added later.
  *
  * @noinspection PhpUnused
  */
@@ -68,6 +69,11 @@ function upgrade_module_1_1_7(Vg_postnord $module): bool
 
     $id_tab = (int) Tab::getIdFromClassName('VgPostnordBookingController');
     if ($id_tab) {
+        $success = $success && $db->update(
+            'tab',
+            ['wording' => 'Postnord Shipments', 'wording_domain' => 'Modules.Vgpostnord.Admin'],
+            'id_tab = ' . $id_tab
+        );
         $names = $module->getShipmentsTabNames();
         foreach (Language::getLanguages(false) as $language) {
             $name = $names[$language['locale']] ?? '';
