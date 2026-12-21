@@ -14,7 +14,7 @@ docs:
 
   - title: Usage
     children:
-      - title: "Pickuplocations in storefront"
-        url: /docs/#pickuplocations-in-storefront
+      - title: "Pickup points in the storefront"
+        url: /docs/#pickup-points-in-the-storefront
       - title: "Generating labels"
         url: /docs/#generating-labels
