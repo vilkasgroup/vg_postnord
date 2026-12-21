@@ -61,11 +61,12 @@ In the next step we will configure these carriers to use PostNord.
 
 #### Configure carriers to use PostNord
 
-The "Carrier Delivery Method Settings" section has these settings for each of the shop's carriers:
+Save the hostname and API key in the basic settings first: the "Carrier Delivery Method Settings" section loads
+PostNord's services with them. It then has these settings for each of the shop's carriers:
 
-* **Service code**: the PostNord service the carrier uses, with the destination countries, e.g.
-  "19, MyPack Collect (FI => ALL)". A carrier without a service code isn't a PostNord carrier: the module does
-  nothing for it.
+* **Service code**: the PostNord service the carrier uses, e.g. "19, MyPack Collect (FI => ALL)". The first country
+  is where the parcel is delivered and the second the countries it can be sent from. A carrier without a service
+  code isn't a PostNord carrier: the module does nothing for it.
 * **Enable pickup point selection**: shows the pickup point selector to the customer at checkout. Turn it on for
   services delivered to a pickup point, such as MyPack Collect.
 * **Service codes for pickup**: limits the pickup points to the given types, as a comma separated list of the type
@@ -115,7 +116,7 @@ When the customer chooses a carrier with pickup point selection at checkout, the
 address's postal code are shown below it. The first one is chosen for the customer. They can choose another one, or
 search with another postal code.
 
-{% include figure image_path="/assets/images/checkout_pickup_points.png" alt="Pickup points at checkout" caption="" %}
+![Pickup points at checkout]({{ "/assets/images/checkout_pickup_points.png" | relative_url }})
 
 The chosen pickup point is shown on the order confirmation page and in the customer's order details, together with
 the tracking links of the order's shipments once they have been sent.
@@ -124,7 +125,9 @@ the tracking links of the order's shipments once they have been sent.
 
 An order can arrive without a pickup point, e.g. from a one-page checkout that doesn't show the selector. The module
 then gives it the pickup point nearest to the delivery address. If PostNord can't be reached at that moment, or the
-order's carrier is changed later, the nearest pickup point is chosen when the booking is sent.
+order is changed from a home delivery carrier to a pickup point carrier later, the nearest pickup point is chosen when
+the booking is sent. Changing the order from one pickup point carrier to another keeps the chosen pickup point:
+change it by editing the booking.
 
 ### Pickup point in emails
 
@@ -141,22 +144,32 @@ There's also a variable without html for use in text-based emails: `{postnord_se
 The order page has a PostNord section with the order's pickup point and its bookings. A booking is one shipment at
 PostNord.
 
-{% include figure image_path="/assets/images/order_page_bookings.png" alt="PostNord section on the order page" caption="" %}
+![PostNord section on the order page]({{ "/assets/images/order_page_bookings.png" | relative_url }})
 
-* **Create booking and fetch label** sends the order to PostNord with the carrier's default settings and opens the
-  label.
-* **Create booking** creates the booking without sending it, and opens it for editing. To send it, click "Fetch label"
-  in the bookings table.
+* **Create booking and fetch label** sends the order to PostNord at once and opens the label. The same button is in
+  the order page's header and in the order list's order preview. The booking gets the carrier's additional services
+  and the pickup point. On the order's first booking it has one parcel without weight or dimensions; later bookings
+  copy the parcels and customs declaration of the previous one.
+* **Create booking** creates the booking without sending it, and opens it for editing. Use it when the weight, the
+  number of parcels or a customs declaration matters. To send it, click "Fetch label" in the bookings table.
 
-When a booking is sent, the order gets the tracking number and its status changes to "Shipped". If "Fetch both
-labels" is on, the return label is fetched too. The labels can be opened again from the bookings table later
-("Show", "Show both labels") without creating a new shipment.
+When a booking is sent:
 
-Each new booking is a new shipment at PostNord. Earlier bookings are listed under "Past bookings".
+* The order's status changes to "Shipped", which sends PrestaShop's shipped email to the customer, with a link to
+  track the shipment at PostNord.
+* The order gets the tracking number of the shipment's first parcel. All parcels' tracking numbers are in the
+  bookings table.
+* If "Fetch both labels" is on, the return label is fetched too. Otherwise the "Fetch label" link in the "Return
+  Label" column fetches it later.
+
+The labels can be opened again from the bookings table ("Show", "Show both labels") without creating a new shipment.
+
+Each new booking is a new shipment at PostNord. Only the order's newest booking can be edited and sent: earlier ones
+are listed under "Past bookings".
 
 ### Editing a booking
 
-A booking that hasn't been sent can be edited:
+The newest booking can be edited until it's sent:
 
 * **Additional services** for this shipment
 * **Parcels**: each parcel's weight and dimensions. Add a parcel for each package in the shipment.
@@ -169,11 +182,16 @@ A booking that hasn't been sent can be edited:
 ### Several orders at once
 
 In the order list, select the orders and choose "Fetch label (PostNord)" in the bulk actions. A booking is created
-and sent for each order, and the labels are combined into one PDF that "Open labels" opens.
+and sent for each order, as with "Create booking and fetch label", and the labels are combined into one PDF that "Open
+labels" opens.
 
-{% include figure image_path="/assets/images/bulk_action_menu.png" alt="Fetch label in the order list's bulk actions" caption="" %}
+Every run creates a new shipment for each selected order, also for orders that were already sent. Don't use it to
+print labels again: open them from the order page instead. Orders of carriers that don't use PostNord get an error in
+the window.
 
-{% include figure image_path="/assets/images/bulk_labels.png" alt="Fetching labels for several orders" caption="" %}
+![Fetch label in the order list's bulk actions]({{ "/assets/images/bulk_action_menu.png" | relative_url }})
+
+![Fetching labels for several orders]({{ "/assets/images/bulk_labels.png" | relative_url }})
 
 ### Shipment list
 
@@ -183,6 +201,11 @@ and sent for each order, and the labels are combined into one PDF that "Open lab
 
 ### When something fails
 
-The error message on the order page says what failed. If it says that the shipment was created, PostNord has the
-shipment and its label is saved: do the remaining step by hand instead of creating a new booking. More details are in
-the module's [log files](#basic-settings).
+The error message on the order page, or in the bulk action's window, says what failed. If it says that the shipment
+was created, PostNord has the shipment and its label is saved: do the remaining step by hand instead of creating a new
+booking.
+
+"Received by PostNord, label missing" in the bookings table means that PostNord accepted the booking but its label
+couldn't be saved. Check the shipment with PostNord before creating a new booking, or it will be sent twice.
+
+More details are in the module's [log files](#basic-settings).
