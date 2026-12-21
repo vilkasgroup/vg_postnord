@@ -48,16 +48,16 @@ class Vg_postnord extends CarrierModule
 
         parent::__construct();
 
-        $this->displayName = $this->trans('Postnord', [], 'Modules.Vgpostnord.Admin');
-        $this->description = $this->trans('Postnord shipping for your Prestashop', [], 'Modules.Vgpostnord.Admin');
+        $this->displayName = $this->trans('PostNord', [], 'Modules.Vgpostnord.Admin');
+        $this->description = $this->trans('PostNord shipping for your PrestaShop', [], 'Modules.Vgpostnord.Admin');
 
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
 
         $this->tabs = [
             [
                 // getTabs() names it in every language; PrestaShop names it from the wording in languages added later
-                'name' => $this->trans('Postnord Shipments', [], 'Modules.Vgpostnord.Admin'),
-                'wording' => 'Postnord Shipments',
+                'name' => $this->trans('PostNord Shipments', [], 'Modules.Vgpostnord.Admin'),
+                'wording' => 'PostNord Shipments',
                 'wording_domain' => 'Modules.Vgpostnord.Admin',
                 'parent_class_name' => 'AdminParentOrders',
                 'route_name' => 'admin_vg_postnord_list_action',
@@ -89,14 +89,14 @@ class Vg_postnord extends CarrierModule
     }
 
     /**
-     * The "Postnord Shipments" tab's name in each language of the shop, keyed by locale
+     * The "PostNord Shipments" tab's name in each language of the shop, keyed by locale
      *
      * The names come from the module's own translation files, as PrestaShop's translation cache may not have them yet
      * while the module is being installed or upgraded. A language without a translation gets the English name.
      */
     public function getShipmentsTabNames(): array
     {
-        $source = 'Postnord Shipments';
+        $source = 'PostNord Shipments';
         $names = [];
         foreach (Language::getLanguages(false) as $language) {
             $locale = (string) $language['locale'];
@@ -404,7 +404,7 @@ class Vg_postnord extends CarrierModule
                     [
                         'type' => 'select',
                         'name' => 'VG_POSTNORD_ISSUER_COUNTRY',
-                        'label' => $this->trans('Postnord issuer country', [], 'Modules.Vgpostnord.Admin'),
+                        'label' => $this->trans('PostNord issuer country', [], 'Modules.Vgpostnord.Admin'),
                         'options' => [
                             'query' => [
                                 ['id' => 'FI', 'name' => 'FI'],
@@ -417,27 +417,27 @@ class Vg_postnord extends CarrierModule
                             'name' => 'name',
                             'default' => null,
                         ],
-                        'desc' => $this->trans('Get this information from Postnord.', [], 'Modules.Vgpostnord.Admin'),
+                        'desc' => $this->trans('Get this information from PostNord.', [], 'Modules.Vgpostnord.Admin'),
                     ],
                     [
                         'type' => 'text',
                         'name' => 'VG_POSTNORD_HOST',
-                        'label' => $this->trans('Postnord hostname', [], 'Modules.Vgpostnord.Admin'),
-                        'desc' => $this->trans('Get this information from Postnord. Usually something like: atapi2.postnord.com', [], 'Modules.Vgpostnord.Admin'),
+                        'label' => $this->trans('PostNord hostname', [], 'Modules.Vgpostnord.Admin'),
+                        'desc' => $this->trans('Get this information from PostNord. Usually something like: atapi2.postnord.com', [], 'Modules.Vgpostnord.Admin'),
                         'required' => true
                     ],
                     [
                         'type' => 'text',
                         'name' => 'VG_POSTNORD_APIKEY',
-                        'label' => $this->trans('Postnord apikey', [], 'Modules.Vgpostnord.Admin'),
-                        'desc' => $this->trans('Get this information from Postnord. Something like abc123123123123abc123', [], 'Modules.Vgpostnord.Admin'),
+                        'label' => $this->trans('PostNord API key', [], 'Modules.Vgpostnord.Admin'),
+                        'desc' => $this->trans('Get this information from PostNord. Something like abc123123123123abc123', [], 'Modules.Vgpostnord.Admin'),
                         'required' => true
                     ],
                     [
                         'type' => 'text',
                         'name' => 'VG_POSTNORD_PARTY_ID',
                         'label' => $this->trans('Party ID', [], 'Modules.Vgpostnord.Admin'),
-                        'desc' => $this->trans('8 or 10 digits long customer number (Party ID). Get this information from Postnord', [], 'Modules.Vgpostnord.Admin'),
+                        'desc' => $this->trans('8 or 10 digits long customer number (Party ID). Get this information from PostNord', [], 'Modules.Vgpostnord.Admin'),
                         'required' => true
                     ],
                     [
@@ -704,7 +704,7 @@ class Vg_postnord extends CarrierModule
 
         // if settings are not yet complete, show message instead of the form
         if (!$host || !$apikey) {
-            $form['form']['warning'] = $this->trans('Please complete Host and Apikey settings to configure Carriers.', [], 'Modules.Vgpostnord.Admin');
+            $form['form']['warning'] = $this->trans('Please complete Host and API key settings to configure Carriers.', [], 'Modules.Vgpostnord.Admin');
 
             return $form;
         }
@@ -781,7 +781,7 @@ class Vg_postnord extends CarrierModule
                 ];
             }
         } catch (Exception $e) {
-            $form['form']['error'] = $this->trans('Failed fetching data from Postnord, check Host and Apikey', [], 'Modules.Vgpostnord.Admin');
+            $form['form']['error'] = $this->trans('Failed fetching data from PostNord, check Host and API key', [], 'Modules.Vgpostnord.Admin');
             $form['form']['description'] = $e->getMessage();
 
             return $form;

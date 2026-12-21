@@ -25,7 +25,7 @@ class VgPostnordBookingGridDefinitionFactory extends AbstractGridDefinitionFacto
 
     protected function getName(): string
     {
-        return $this->trans('PostNord Booking', [], 'Modules.Vgpostnord.Admin');
+        return $this->trans('PostNord Shipments', [], 'Modules.Vgpostnord.Admin');
     }
 
     protected function getColumns(): ColumnCollection

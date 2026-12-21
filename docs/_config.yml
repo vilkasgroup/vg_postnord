@@ -1,6 +1,6 @@
 locale                   : "en-US"
 
-title                    : Prestashop Postnord Documentation
+title                    : PrestaShop PostNord Documentation
 title_separator          : "-"
 author:
   name                   : Vilkas Group Oy
@@ -15,7 +15,7 @@ author:
 include:
   - _pages
 
-description              : Postnord module for Prestashop
+description              : PostNord module for PrestaShop
 baseurl                  : ""
 url                      : ""
 

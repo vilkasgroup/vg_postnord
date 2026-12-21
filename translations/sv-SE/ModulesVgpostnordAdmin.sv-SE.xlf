@@ -2,16 +2,16 @@
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
   <file original="vg_postnord" source-language="en-US" target-language="sv-SE" datatype="plaintext">
     <body>
-      <trans-unit id="b93e62a0230d72484b840562c414ec59">
-        <source>Postnord</source>
+      <trans-unit id="aac30c4dcaa865b959d4c34caa1834e5">
+        <source>PostNord</source>
         <target>PostNord</target>
       </trans-unit>
-      <trans-unit id="48c654f42a1c87592964101fed345fe8">
-        <source>Postnord shipping for your Prestashop</source>
+      <trans-unit id="e8e8b7f2a3d4f42d253276db0f66603a">
+        <source>PostNord shipping for your PrestaShop</source>
         <target>PostNord-frakt för din PrestaShop-butik</target>
       </trans-unit>
-      <trans-unit id="863b7145670926776dfe92317c5fe1fa">
-        <source>Postnord Shipments</source>
+      <trans-unit id="944079989bb68aa9a1ba80c501f9a245">
+        <source>PostNord Shipments</source>
         <target>PostNord-försändelser</target>
       </trans-unit>
       <trans-unit id="4d9ac946f92f7211e40671513c72fd09">
@@ -58,36 +58,36 @@
         <source>Enable if the return address is different than shop address</source>
         <target>Aktivera om returadressen skiljer sig från butikens adress</target>
       </trans-unit>
-      <trans-unit id="e070485a7ea6b0bfe4cfcc8a67b06e21">
-        <source>Postnord issuer country</source>
+      <trans-unit id="50c5819212aa04429aabc55767dd5507">
+        <source>PostNord issuer country</source>
         <target>Land för PostNord-avtalet</target>
       </trans-unit>
-      <trans-unit id="ab4e8b1103d7d44c3c3854834b55ce5c">
-        <source>Get this information from Postnord.</source>
+      <trans-unit id="9914d84f2f258d7bba94aabbc6a5caac">
+        <source>Get this information from PostNord.</source>
         <target>Du får den här uppgiften från PostNord.</target>
       </trans-unit>
-      <trans-unit id="05a3cfd1a2643af5e80378ecef4ee019">
-        <source>Postnord hostname</source>
+      <trans-unit id="3541bb145a3b4305810e93f13a3a3d32">
+        <source>PostNord hostname</source>
         <target>PostNords värdnamn</target>
       </trans-unit>
-      <trans-unit id="574b0fbc77d01b9dfeaf3a9c851fb36c">
-        <source>Get this information from Postnord. Usually something like: atapi2.postnord.com</source>
+      <trans-unit id="35beb9f86b997e67ec3a9c80a9e98f3b">
+        <source>Get this information from PostNord. Usually something like: atapi2.postnord.com</source>
         <target>Du får den här uppgiften från PostNord. Vanligtvis något i stil med: atapi2.postnord.com</target>
       </trans-unit>
-      <trans-unit id="c6a68bf5d83897aedf0ce368a6861c41">
-        <source>Postnord apikey</source>
+      <trans-unit id="b7ff35c514cb490e6da39e1e2cb37ca9">
+        <source>PostNord API key</source>
         <target>PostNords API-nyckel</target>
       </trans-unit>
-      <trans-unit id="b847679504969ed9a01a642af71d285a">
-        <source>Get this information from Postnord. Something like abc123123123123abc123</source>
+      <trans-unit id="8223f742d662f89c4127ddfa7bb15da1">
+        <source>Get this information from PostNord. Something like abc123123123123abc123</source>
         <target>Du får den här uppgiften från PostNord. Något i stil med abc123123123123abc123</target>
       </trans-unit>
       <trans-unit id="ce854d598696f4a997a1dd4f8be5c637">
         <source>Party ID</source>
         <target>Kundnummer (Party ID)</target>
       </trans-unit>
-      <trans-unit id="4f4fe3cdabb5d839382e868f154bda12">
-        <source>8 or 10 digits long customer number (Party ID). Get this information from Postnord</source>
+      <trans-unit id="b832183ccd803020a6d5d35856794ef4">
+        <source>8 or 10 digits long customer number (Party ID). Get this information from PostNord</source>
         <target>Kundnummer (Party ID) med 8 eller 10 siffror. Du får den här uppgiften från PostNord</target>
       </trans-unit>
       <trans-unit id="b0dec4b5a9aad248070d3c9db24e6885">
@@ -198,12 +198,12 @@
         <source>Carrier Delivery Method Settings</source>
         <target>Leveranssätt för transportörer</target>
       </trans-unit>
-      <trans-unit id="0c7eacf72133da089f3fa02266f457f2">
-        <source>Please complete Host and Apikey settings to configure Carriers.</source>
+      <trans-unit id="2dba8b6f029a3b6841e6e311148aeb92">
+        <source>Please complete Host and API key settings to configure Carriers.</source>
         <target>Fyll i värdnamn och API-nyckel för att kunna konfigurera transportörer.</target>
       </trans-unit>
-      <trans-unit id="1c73a85bf448613004cb8077f5fc44b4">
-        <source>Failed fetching data from Postnord, check Host and Apikey</source>
+      <trans-unit id="940883765d82bf1f4485c849ace0cd9e">
+        <source>Failed fetching data from PostNord, check Host and API key</source>
         <target>Det gick inte att hämta uppgifter från PostNord. Kontrollera värdnamn och API-nyckel</target>
       </trans-unit>
       <trans-unit id="6229d1c62dc797dbece0906fa7eac400">
@@ -442,10 +442,6 @@
         <source>Remove parcel</source>
         <target>Ta bort kolli</target>
       </trans-unit>
-      <trans-unit id="42690a81114ca12916d8ba68cdb84bb7">
-        <source>PostNord Booking</source>
-        <target>PostNord-bokningar</target>
-      </trans-unit>
       <trans-unit id="5ea82200c97fb7da070825af0912ed4e">
         <source>Booking ID</source>
         <target>Boknings-ID</target>
@@ -474,8 +470,8 @@
         <source>Quick start</source>
         <target>Snabbstart</target>
       </trans-unit>
-      <trans-unit id="8cd4ed2cb28e74ace02792040604cafc">
-        <source>First configure your carriers. Then on this configuration page set up which carriers you want to use with Postnord and set up your apikey and host values.</source>
+      <trans-unit id="3a99c015bb1d92ae7cdde37503c14541">
+        <source>First configure your carriers. Then on this configuration page set up which carriers you want to use with PostNord and set up your API key and host values.</source>
         <target>Konfigurera först dina transportörer. Ange sedan på den här inställningssidan vilka transportörer du vill använda med PostNord, samt API-nyckel och värdnamn.</target>
       </trans-unit>
       <trans-unit id="0b35e8f0f04794f664d05bf7ab5e4edb">
@@ -598,8 +594,8 @@
         <source>Create booking</source>
         <target>Skapa bokning</target>
       </trans-unit>
-      <trans-unit id="6b19205bb0284ab9dc026e95ee5a8b98">
-        <source>Postnord Booking</source>
+      <trans-unit id="42690a81114ca12916d8ba68cdb84bb7">
+        <source>PostNord Booking</source>
         <target>PostNord-bokning</target>
       </trans-unit>
       <trans-unit id="f0ee55b2dc4398c14edcb97f9d35fed5">
