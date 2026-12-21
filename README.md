@@ -1,6 +1,6 @@
-# Postnord shipping integration for Prestashop
+# PostNord shipping integration for PrestaShop
 
-[Postnord](https://developer.postnord.com/) integration for PrestaShop.
+[PostNord](https://developer.postnord.com/) integration for PrestaShop.
 
 ## Docs
 

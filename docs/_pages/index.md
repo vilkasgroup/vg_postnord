@@ -5,9 +5,9 @@ classes:
 toc: false
 ---
 
-# Postnord Prestashop Module
+# PostNord PrestaShop Module
 
-Postnord module for Prestashop is created by [Vilkas Group Oy](https://www.vilkas.fi/) and release as opensource on [github](https://www.github.com/vilkasgroup/vg_postnord).
+PostNord module for PrestaShop is created by [Vilkas Group Oy](https://www.vilkas.fi/) and release as opensource on [github](https://www.github.com/vilkasgroup/vg_postnord).
 
 ## Read the documentation
 

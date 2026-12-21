@@ -15,13 +15,13 @@ NEXT VERSION
 * Escape PostNord data and error messages in the pickup point selectors
 * Security: the order confirmation page no longer shows the pickup point of another
   customer's order when id_order is changed in the confirmation link
-* Security: check the employee's "Postnord Shipments" permissions on all admin actions:
+* Security: check the employee's "PostNord Shipments" permissions on all admin actions:
   view (read) for the shipment list and showing labels that have already been fetched,
   add (create) for creating bookings and fetching labels from PostNord, edit (update) for
   editing bookings. Previously only the shipment list was checked. A denied request shows
   an "Access denied." message on the order's page or, when the order isn't known, on the
   orders page
-* Upgrading gives view, add and edit on the "Postnord Shipments" tab to the profiles that
+* Upgrading gives view, add and edit on the "PostNord Shipments" tab to the profiles that
   could already use the module: those with view permission on the module (they see its
   buttons on the order page) or on the tab. Check them in Advanced Parameters > Team >
   Permissions after upgrading. Other profiles get no permissions
@@ -94,6 +94,18 @@ NEXT VERSION
   point ID or data missing from booking" and for most services the back office had no way to
   choose one. The same applies when changing the order's carrier cleared the booking's pickup
   point. The log now has PostNord's reason when no point can be given when the order arrives
+* Finnish and Swedish translations of the module's back office texts are included. Translations
+  made in International > Translations still take precedence
+* Back office texts that were always in English can now be translated: "Show" for a return
+  label on the order page, "Open labels" in the bulk label window, "Quantity", "Currency" and
+  "Category of item" in the customs declaration, the shipment list's "Action" column, and
+  "If left empty" in the pickup point type notes. The sender and return address country lists
+  use the shop's own country names
+* The "PostNord Shipments" menu item is named in each language of the shop, also in languages
+  added later. Upgrading renames it in the languages where it still has the name "Postnord
+  Shipments" it got at install; a name changed in the back office is kept
+* The back office texts spell PostNord, PrestaShop and API key correctly. A translation made in
+  International > Translations for a text with the old spelling no longer applies
 
 20261001 v1.1.6
 ========

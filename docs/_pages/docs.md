@@ -1,6 +1,6 @@
 ---
 permalink: /docs/
-title: "Prestashop Postnord Documentation"
+title: "PrestaShop PostNord Documentation"
 ---
 
 # NOTE: This documentation is WIP
@@ -35,7 +35,7 @@ There's also a variable without html for use in text-based emails: `{postnord_se
 
 ### Requirements
 
-You need `API Key` from Postnord to continue.
+You need an API key from PostNord to continue.
 
 ### Basic settings
 
@@ -43,12 +43,12 @@ You need `API Key` from Postnord to continue.
 
 #### Create carrier configurations
 
-Using Prestashop default configuration create the carriers you want for the site. For example: Create two carriers:
+Using PrestaShop default configuration create the carriers you want for the site. For example: Create two carriers:
 
-* Postnord home delivery
-* Postnord pickup locations
+* PostNord home delivery
+* PostNord pickup locations
 
-And configure areas, prices and other settings as usuall with Prestashop.
+And configure areas, prices and other settings as usuall with PrestaShop.
 
 In the next step we will configure these carriers to use postnord.
 
@@ -62,13 +62,13 @@ Employees who aren't SuperAdmins need these permissions in `Advanced Parameters 
 
 * On the module (`Modules` tab, PostNord): view. Without it the PostNord section and buttons on the order page and
   the "Fetch label (PostNord)" bulk action aren't shown at all.
-* On the `Postnord Shipments` menu item:
+* On the `PostNord Shipments` menu item:
   * view: the shipment list and showing labels that have already been fetched
   * add: creating bookings and fetching labels from PostNord
   * edit: editing bookings
 
-When upgrading from 1.1.6 or older, the module gives view, add and edit on `Postnord Shipments` to every profile that
-had view permission on the module or on `Postnord Shipments`, so the employees who used the module can keep using it.
+When upgrading from 1.1.6 or older, the module gives view, add and edit on `PostNord Shipments` to every profile that
+had view permission on the module or on `PostNord Shipments`, so the employees who used the module can keep using it.
 
 ### Sender address
 

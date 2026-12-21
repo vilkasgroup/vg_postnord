@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="vg_postnord" source-language="en-US" target-language="fi-FI" datatype="plaintext">
+    <body>
+      <trans-unit id="48ec1ac6e1613195277c5a965919ae98">
+        <source>A label is already being fetched for this order. Wait a moment, then reload the order page.</source>
+        <target>Tilaukselle haetaan jo osoitekorttia. Odota hetki ja lataa tilaussivu uudelleen.</target>
+      </trans-unit>
+      <trans-unit id="47d814f2f48fe0a01d2fdbd235b826ec">
+        <source>This booking was already sent to PostNord (booking id %id%), but its label couldn't be saved. To avoid a second shipment it can't be sent again: check the shipment with PostNord and, if needed, create a new booking.</source>
+        <target>Tämä lähetys on jo välitetty PostNordille (tunnus %id%), mutta sen osoitekorttia ei voitu tallentaa. Jottei PostNordille syntyisi toista lähetystä, tätä ei voi välittää uudelleen: tarkista lähetys PostNordista ja luo tarvittaessa uusi lähetys.</target>
+      </trans-unit>
+      <trans-unit id="3fac883e974013caa0cc2dc7c21842d2">
+        <source>PostNord received the booking (booking id %id%), but its label couldn't be read (%msg%). To avoid a second shipment, this booking can't be sent again: check the shipment with PostNord and, if needed, create a new booking.</source>
+        <target>PostNord vastaanotti lähetyksen (tunnus %id%), mutta sen osoitekorttia ei voitu lukea (%msg%). Jottei PostNordille syntyisi toista lähetystä, tätä ei voi välittää uudelleen: tarkista lähetys PostNordista ja luo tarvittaessa uusi lähetys.</target>
+      </trans-unit>
+      <trans-unit id="9ae7d1c1931355df7f04408586aa7367">
+        <source>The shipment was created and its label saved, but adding the tracking number or changing the order status failed: %msg%</source>
+        <target>Lähetys luotiin ja sen osoitekortti tallennettiin, mutta seurantakoodin lisääminen tai tilauksen tilan muuttaminen epäonnistui: %msg%</target>
+      </trans-unit>
+      <trans-unit id="30bd13e2459f398afe3e36a364a853dc">
+        <source>The shipment was created and its label saved, but fetching the return label failed: %msg%</source>
+        <target>Lähetys luotiin ja sen osoitekortti tallennettiin, mutta palautusosoitekortin haku epäonnistui: %msg%</target>
+      </trans-unit>
+      <trans-unit id="96ebd7da107d260555e6c616a2f1c04e">
+        <source>createBooking returned status: 'FAIL'. Message: %msg%</source>
+        <target>PostNord ei hyväksynyt lähetystä (createBooking: FAIL). Viesti: %msg%</target>
+      </trans-unit>
+      <trans-unit id="5c68c25f2a5dccdcde07941bc37b8c74">
+        <source>createBooking returned status: 'FAIL'. Could not parse response further. See logs for details.</source>
+        <target>PostNord ei hyväksynyt lähetystä (createBooking: FAIL), eikä vastauksesta saatu tarkempia tietoja. Katso lisätiedot lokista.</target>
+      </trans-unit>
+      <trans-unit id="708c1484ae28ad2a8862b65826c8eb2b">
+        <source>A parcel's id or label is missing from PostNord's response.</source>
+        <target>PostNordin vastauksesta puuttuu paketin tunnus tai osoitekortti.</target>
+      </trans-unit>
+      <trans-unit id="b3987da076874341fb4d294949686a9e">
+        <source>PostNord's response has no labels.</source>
+        <target>PostNordin vastauksessa ei ole osoitekortteja.</target>
+      </trans-unit>
+      <trans-unit id="855e64504e78ba3c15bccd57663921ae">
+        <source>PostNord's response has no PDF return label.</source>
+        <target>PostNordin vastauksessa ei ole palautusosoitekorttia PDF-muodossa.</target>
+      </trans-unit>
+      <trans-unit id="7b815ba3161bbc2700fed4b56291f458">
+        <source>The booking has no pickup point, and getting the nearest one from PostNord failed: %msg%</source>
+        <target>Lähetyksellä ei ole noutopistettä, eikä lähintä noutopistettä saatu PostNordilta: %msg%</target>
+      </trans-unit>
+      <trans-unit id="caf9362600c8028b04d7c9aff23bcf9f">
+        <source>The booking has no pickup point, and PostNord found none near the delivery address that suits the carrier.</source>
+        <target>Lähetyksellä ei ole noutopistettä, eikä PostNord löytänyt toimitusosoitteen läheltä kuljetusliikkeelle sopivaa noutopistettä.</target>
+      </trans-unit>
+      <trans-unit id="08e81072d80ae6cf470d7950613818ca">
+        <source>Could not get the service point's details from PostNord: %msg%</source>
+        <target>Noutopisteen tietojen haku PostNordilta epäonnistui: %msg%</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

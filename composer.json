@@ -1,6 +1,6 @@
 {
   "name": "vilkas/vg_postnord",
-  "description": "Postnord integration for prestashop",
+  "description": "PostNord integration for PrestaShop",
   "type": "prestashop-module",
   "require": {
     "php": ">=8.1.0",
