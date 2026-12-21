@@ -4,8 +4,8 @@ After upgrading:
 * Check the "PostNord Shipments" permissions in Advanced Parameters > Team > Permissions (see
   below)
 * Delete var/logs/postnord.log and postnord-client.log, which are no longer written to: they can
-  contain the API key and customer details. If postnord-client.log has network errors ("Idle
-  timeout", "Could not resolve host"), shoppers may have seen the API key: replace it
+  contain the API key and customer details. If postnord-client.log has "Network error occurred"
+  entries, shoppers may have seen the API key in the pickup point search: replace it
 
 Changes:
 * Tested on PrestaShop 8.0.5, 8.2.9 and 9.0.0
@@ -13,13 +13,15 @@ Changes:
   shown to shoppers or written to logs when a request fails
 * Security: every admin action checks the employee's "PostNord Shipments" permissions: view for
   the shipment list and fetched labels, add for creating bookings and fetching labels, edit for
-  editing bookings. Upgrading gives view, add and edit to the profiles that could already use
-  the module
+  editing bookings. A denied action shows "Access denied.". Upgrading gives view, add and edit
+  to the profiles with view permission on the module or on the tab; other profiles get none
 * Security: the order confirmation page no longer shows another order's pickup point when
   id_order is changed in the link, and PostNord data is escaped in the pickup point selectors
 * Retries no longer create duplicate shipments at PostNord: a label fetched for an order already
-  in a shipped state is saved, a booking PostNord accepted with an unusable response can't be
-  sent again, and two employees fetching labels for the same order at once get an error
+  in a shipped state is saved, and when two employees fetch a label for the same order at once,
+  the second gets an error. A booking PostNord accepted with an unusable response can't be sent
+  again: the order page shows it as "Received by PostNord, label missing", to be checked with
+  PostNord
 * An order without a pickup point (e.g. from a one-page checkout, or after changing the carrier)
   can be sent: the booking gets the pickup point nearest to the delivery address
 * The order's tracking number is the first parcel's code of the latest shipment, and the
@@ -28,19 +30,22 @@ Changes:
   show the pickup point next to the addresses
 * Fix pickup points for carriers with "Not to outdoor parcel locker" (M7): the checkout list,
   the booking edit page's search and the point assigned to an order that arrives without one
-* The checkout says when no pickup points are found, and shows other PostNord errors as a
-  generic message. Placeholder points shown while searching can't be chosen
+* The checkout says when no pickup points are found, and for an unknown postal code says "No
+  pickup points found. Check the postal code." in the shop's language. PostNord's other
+  explanations are shown as before; other errors, such as network errors, get a generic
+  message. Placeholder points shown while searching can't be chosen
 * If PostNord can't be reached when an order is placed, the pickup point's details are fetched
-  when the booking is sent
+  when the booking is sent. Orders saved this way by earlier versions are handled the same way
 * Fix the booking edit page and its pickup point search on PrestaShop 9
 * Clearer errors when a step fails after PostNord has created the shipment, and for a missing
   return label PDF, an unknown booking or an unknown pickup point
 * Fix the return label's filename and the send time shown on the order page
 * "Debug mode" works: debug logs, which contain customer details, are only written when it's on
 * Logs are rotated monthly (postnord-YYYY-MM.log, postnord-client-YYYY-MM.log), 3 months kept
-* Finnish and Swedish translations of the storefront and back office are included, the
-  "PostNord Shipments" menu item among them. Texts that were always in English can be
-  translated, and the country lists use the shop's country names
+* Finnish and Swedish translations of the storefront and back office are included. Texts that
+  were always in English can be translated, and the country lists use the shop's country names
+* The menu item is named in each language of the shop. Upgrading renames "Postnord Shipments"
+  in the languages where it still has that name; a name changed in the back office is kept
 * Some texts changed (PostNord, PrestaShop and API key are spelled correctly, and "Pickup point"
   is a storefront text), so translations made for them in International > Translations have to
   be made again
