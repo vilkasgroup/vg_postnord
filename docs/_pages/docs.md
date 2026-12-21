@@ -35,7 +35,7 @@ There's also a variable without html for use in text-based emails: `{postnord_se
 
 ### Requirements
 
-You need `API Key` from PostNord to continue.
+You need an API key from PostNord to continue.
 
 ### Basic settings
 

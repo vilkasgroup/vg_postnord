@@ -83,7 +83,7 @@ function upgrade_module_1_1_7(Vg_postnord $module): bool
             $success = $success && $db->update(
                 'tab_lang',
                 ['name' => pSQL($name)],
-                'id_tab = ' . $id_tab . ' AND id_lang = ' . (int) $language['id_lang'] . " AND name = 'Postnord Shipments'"
+                'id_tab = ' . $id_tab . ' AND id_lang = ' . (int) $language['id_lang'] . " AND BINARY name = 'Postnord Shipments'"
             );
         }
     }

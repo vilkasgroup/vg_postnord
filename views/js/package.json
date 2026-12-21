@@ -1,7 +1,7 @@
 {
   "name": "vg_postnord",
   "version": "1.0.0",
-  "description": "Postnord integration for PrestaShop",
+  "description": "PostNord integration for PrestaShop",
   "main": "index.js",
   "dependencies": {},
   "devDependencies": {
